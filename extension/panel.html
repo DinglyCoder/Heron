@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Heron · X integration test</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font:
+          1rem/1.5 system-ui,
+          sans-serif;
+        margin: 1.25rem;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+      button {
+        font: inherit;
+        padding: 0.45rem 0.75rem;
+      }
+    </style>
+    <script type="module" src="panel.js"></script>
+  </head>
+  <body>
+    <h1>Heron</h1>
+    <p>Open a post on X to check its author and version.</p>
+    <button id="check" type="button">Check this post</button>
+    <p id="status" role="status"></p>
+  </body>
+</html>

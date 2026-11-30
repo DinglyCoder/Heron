@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "Heron X Integration Test",
+  "version": "0.1.0",
+  "minimum_chrome_version": "116",
+  "description": "Check X post ownership and version data with a local Heron test server.",
+  "permissions": ["activeTab", "sidePanel"],
+  "action": {
+    "default_title": "Open Heron"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
+  }
+}
