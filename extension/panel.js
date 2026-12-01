@@ -3,6 +3,11 @@ import { xHosts } from "./post-url.js";
 
 const status = document.querySelector("#status");
 
+function say(message, tone = "") {
+  status.textContent = message;
+  status.dataset.tone = tone;
+}
+
 document.querySelector("#demo").addEventListener("click", () => {
   void chrome.tabs.create({ url: chrome.runtime.getURL("demo.html") });
 });
@@ -18,12 +23,14 @@ async function onPosts(kind, done) {
       currentWindow: true,
     });
     if (tab?.id === undefined) {
-      status.textContent = "Chrome could not identify the active tab.";
+      say("Chrome could not identify the active tab.", "error");
       return;
     }
     if (!tab.url) {
-      status.textContent =
-        "Chrome has not granted Heron access to this tab. Click Heron's toolbar icon while the X tab is active.";
+      say(
+        "Chrome has not granted Heron access to this tab. Click Heron's toolbar icon while the X tab is active.",
+        "error",
+      );
       return;
     }
     const page = new URL(tab.url);
@@ -33,7 +40,7 @@ async function onPosts(kind, done) {
         !page.port) ||
       (page.origin === heronOrigin && page.pathname === "/demo");
     if (!supported) {
-      status.textContent = "Open an X post or the Heron local demo feed.";
+      say("Open an X post or the Heron local demo feed.", "error");
       return;
     }
     await chrome.scripting.executeScript({
@@ -42,34 +49,41 @@ async function onPosts(kind, done) {
     });
     await done(await chrome.tabs.sendMessage(tab.id, { kind }));
   } catch {
-    status.textContent =
-      "Chrome could not run Heron on this tab. Build the extension, reload it, and open it from the toolbar.";
+    say(
+      "Chrome could not run Heron on this tab. Build the extension, reload it, and open it from the toolbar.",
+      "error",
+    );
   }
 }
 
 document.querySelector("#certify").addEventListener("click", () => {
   void onPosts("heron:select", async (post) => {
     if (!post) {
-      status.textContent =
-        "Open the published post with the Heron reference on its final line.";
+      say(
+        "Open the published post with the Heron reference on its final line.",
+        "error",
+      );
       return;
     }
     const fragment = new URLSearchParams(post);
     await chrome.tabs.create({ url: `${heronOrigin}/certify#${fragment}` });
-    status.textContent = "Review the post in the Heron tab to sign it.";
+    say("Review the post in the Heron tab to sign it.", "success");
   });
 });
 
 document.querySelector("#verify").addEventListener("click", () => {
-  status.textContent = "Checking post proofs…";
+  say("Checking post proofs…");
   void onPosts("heron:verify", (result) => {
     if (result?.busy) return;
     if (!result || result.failed) {
-      status.textContent = "Heron could not complete this check. Try again.";
+      say("Heron could not complete this check. Try again.", "error");
       return;
     }
-    status.textContent = result.checked
-      ? `Matched ${result.matched} of ${result.checked} marked posts.`
-      : "No rendered posts with a Heron proof reference were found.";
+    say(
+      result.checked
+        ? `Matched ${result.matched} of ${result.checked} marked posts.`
+        : "No rendered posts with a Heron proof reference were found.",
+      result.matched ? "success" : "",
+    );
   });
 });

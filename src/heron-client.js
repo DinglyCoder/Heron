@@ -35,13 +35,26 @@ async function api(path, input) {
   return data;
 }
 
-function render(title, markup) {
-  app.innerHTML = `<h1></h1>${markup}<p role="status"></p>`;
+const steps = ["Passkey", "Personhood", "Prepare", "Publish on X", "Certify"];
+
+function render(title, markup, step) {
+  const progress =
+    step === undefined
+      ? ""
+      : `<ol class="steps" aria-label="Progress">${steps
+          .map(
+            (name, index) =>
+              `<li data-step="${index + 1}" class="${index < step ? "done" : index === step ? "current" : ""}"${index === step ? ' aria-current="step"' : ""}>${name}</li>`,
+          )
+          .join("")}</ol>`;
+  app.innerHTML = `${progress}<h1></h1>${markup}<p role="status"></p>`;
   find("h1").textContent = title;
 }
 
-function say(message) {
-  find('[role="status"]').textContent = message;
+function say(message, tone = "") {
+  const status = find('[role="status"]');
+  status.textContent = message;
+  status.dataset.tone = tone;
 }
 
 function action(selector, perform) {
@@ -52,7 +65,7 @@ function action(selector, perform) {
     try {
       await perform();
     } catch (error) {
-      say(error.message || "Try again.");
+      say(error.message || "Try again.", "error");
     } finally {
       button.disabled = false;
     }
@@ -68,7 +81,8 @@ function showSignIn(after) {
   render(
     "Set up Heron",
     `<p>Use a passkey to approve proofs for your posts.</p>
-    <button id="register">Create passkey</button><button id="login">Sign in</button>`,
+    <button id="register">Create passkey</button><button id="login" class="secondary">Sign in</button>`,
+    0,
   );
   action("#register", async () => {
     const optionsJSON = await api("/passkey/register/options", {});
@@ -119,6 +133,7 @@ async function home() {
       demo
         ? '<p>Use a test credential for the local flow. Its badges will be labeled as demos.</p><button id="enroll">Enable test credential</button>'
         : '<p>Verify through World ID to activate your Heron credential.</p><button id="enroll">Start verification</button> <a id="world-link" target="_blank" rel="noopener noreferrer" hidden>Open World ID verification</a>',
+      1,
     );
     action("#enroll", async () => {
       await enroll();
@@ -130,19 +145,24 @@ async function home() {
     "Prepare a post proof",
     `<p>Write your post in X. Add the reference below on its own final line, publish in X, then select <strong>Certify this post</strong> in Heron.</p>
     <button id="prepare">Prepare proof</button><div id="reference" hidden>
-    <pre id="marker"></pre><button id="copy">Copy reference</button></div>
+    <pre id="marker"></pre><button id="copy" class="secondary">Copy reference</button></div>
     ${demo ? '<p><a href="/demo" target="_blank" rel="noopener">Open the local demo feed</a></p>' : ""}`,
+    2,
   );
-  if (demo) say("Test credential active.");
+  if (demo) say("Test credential active.", "success");
   action("#prepare", async () => {
     const { proofId } = await api("/prepare", {});
     find("#marker").textContent = `heron:${proofId}`;
     find("#reference").hidden = false;
+    find("#prepare").textContent = "Prepare another proof";
+    find("#prepare").classList.add("secondary");
+    find(".steps .current")?.classList.replace("current", "done");
+    find('.steps [data-step="4"]')?.classList.add("current");
     say("The reference is reserved for 30 minutes.");
   });
   action("#copy", async () => {
     await navigator.clipboard.writeText(find("#marker").textContent);
-    say("Copied proof reference.");
+    say("Copied proof reference.", "success");
   });
 }
 
@@ -153,6 +173,7 @@ async function certify() {
     render(
       "Open a marked post",
       "<p>On the published post, open Heron and choose <strong>Certify this post</strong>.</p>",
+      3,
     );
     return;
   }
@@ -162,6 +183,7 @@ async function certify() {
     "Approve this post",
     `<p>Review the exact text that will be bound to the proof.</p><pre id="body"></pre>
     <p>X post ID <code id="post-id"></code></p><button id="approve">Approve with passkey</button>`,
+    4,
   );
   find("#body").textContent = post.body;
   find("#post-id").textContent = postId;
@@ -185,7 +207,7 @@ async function publicProof(proofId) {
     receipt.assurance === "demo" ? "Heron demo proof" : "Heron post proof";
   render(
     title,
-    `<p id="result"></p><p>X post ID <code id="post-id"></code></p><p id="issued"></p>
+    `<p id="result" class="verdict"></p><dl class="meta"><dt>X post ID</dt><dd><code id="post-id"></code></dd><dt>Certified</dt><dd id="issued"></dd><dt>Credential</dt><dd id="assurance"></dd></dl>
     <p><a id="x-link" rel="noopener noreferrer" target="_blank">Open post on X</a> <a id="chain-link" rel="noopener noreferrer" target="_blank" hidden>View personhood attestation</a></p>
     <details><summary>Signed receipt</summary><pre id="receipt"></pre><a id="json" rel="noopener" target="_blank">Open proof JSON</a></details>
     <h2>Check the published text</h2><label for="permalink">X post URL</label><input id="permalink" type="url">
@@ -195,9 +217,11 @@ async function publicProof(proofId) {
   find("#result").textContent = active
     ? "Receipt signature is valid and the credential is active."
     : "Receipt signature is valid. The credential is inactive.";
+  find("#result").classList.add(active ? "ok" : "warn");
   find("#post-id").textContent = receipt.postId;
-  find("#issued").textContent =
-    `Certified ${new Date(receipt.issuedAt).toLocaleString()}`;
+  find("#issued").textContent = new Date(receipt.issuedAt).toLocaleString();
+  find("#assurance").textContent =
+    receipt.assurance === "demo" ? "Local test credential" : "World ID";
   find("#receipt").textContent = JSON.stringify(
     { receipt, signature },
     null,
@@ -226,6 +250,7 @@ async function publicProof(proofId) {
       match && active
         ? "The reference, post ID, and text match this active receipt."
         : "The supplied post does not match an active receipt.",
+      match && active ? "success" : "error",
     );
   });
 }
@@ -250,7 +275,10 @@ function demoFeed() {
     find("article a").href = `/demo?postId=${postId}`;
     find('[data-testid="tweetText"]').textContent = sample;
     history.replaceState(null, "", `/demo?postId=${postId}`);
-    say("Published locally. Open Heron from the toolbar to certify this post.");
+    say(
+      "Published locally. Open Heron from the toolbar to certify this post.",
+      "success",
+    );
   });
 }
 
@@ -264,5 +292,5 @@ async function load() {
 
 load().catch((error) => {
   render("Heron", '<p><a href="/">Return to Heron</a></p>');
-  say(error.message);
+  say(error.message, "error");
 });

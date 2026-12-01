@@ -80,7 +80,7 @@ function page() {
   <script type="module" src="/heron.js"></script>
 </head>
 <body data-demo="${demo}">
-  <header><a href="/">Heron</a>${demo ? '<a href="/demo">Demo feed</a>' : ""}</header>
+  <header><a href="/">Heron</a>${demo ? '<span class="mode">Demo mode</span><a href="/demo">Demo feed</a>' : ""}</header>
   <main id="app"><h1>Heron</h1><p>Loading…</p></main>
   <noscript>Enable JavaScript to view this proof or use your passkey.</noscript>
 </body>
