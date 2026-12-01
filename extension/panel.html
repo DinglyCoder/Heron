@@ -7,30 +7,141 @@
     <style>
       :root {
         color-scheme: light dark;
+        --bg: #f6f7f2;
+        --card: #fff;
+        --text: #172d2c;
+        --muted: #5a6b68;
+        --border: #d1dfd5;
+        --accent: #1f6b5c;
+        --accent-soft: #e1efe5;
+        --accent-text: #fff;
+        --ok: #17663f;
+        --ok-bg: #e5f5eb;
+        --bad: #a3261b;
+        --bad-bg: #fdecea;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1615;
+          --card: #17211f;
+          --text: #e4eeeb;
+          --muted: #9db0ab;
+          --border: #2b3b37;
+          --accent: #5cc4a8;
+          --accent-soft: #1d332d;
+          --accent-text: #08130f;
+          --ok: #6fd99d;
+          --ok-bg: #133022;
+          --bad: #ff8f84;
+          --bad-bg: #3a1714;
+        }
       }
       body {
         font:
           1rem/1.5 system-ui,
           sans-serif;
-        margin: 1.25rem;
+        margin: 0;
+        padding: 1.25rem;
+        background: var(--bg);
+        color: var(--text);
       }
       h1 {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
+        margin: 0;
+      }
+      .lead {
+        color: var(--muted);
+        margin: 0.25rem 0 1rem;
+      }
+      section {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 0.85rem 1rem;
+        margin-bottom: 0.85rem;
+      }
+      h2 {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--muted);
+        margin: 0 0 0.25rem;
+      }
+      section p {
+        font-size: 0.875rem;
+        color: var(--muted);
+        margin: 0 0 0.6rem;
       }
       button {
+        display: block;
+        width: 100%;
         font: inherit;
-        padding: 0.45rem 0.75rem;
+        font-weight: 600;
+        padding: 0.5rem 0.75rem;
+        margin-top: 0.5rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: var(--accent-text);
+        cursor: pointer;
+      }
+      button.secondary {
+        background: var(--accent-soft);
+        color: var(--text);
+      }
+      button.link {
+        border: 0;
+        background: none;
+        color: var(--accent);
+        font-weight: 500;
+        text-decoration: underline;
+      }
+      #status {
+        font-size: 0.9rem;
+        min-height: 1.5em;
+      }
+      #status:not(:empty) {
+        border-radius: 0.5rem;
+        padding: 0.5rem 0.75rem;
+        background: var(--accent-soft);
+      }
+      #status[data-tone="error"] {
+        color: var(--bad);
+        background: var(--bad-bg);
+      }
+      #status[data-tone="success"] {
+        color: var(--ok);
+        background: var(--ok-bg);
       }
     </style>
     <script type="module" src="panel.js"></script>
   </head>
   <body>
     <h1>Heron</h1>
-    <p>Attach a proof to an X post, or check the proofs on this tab.</p>
-    <button id="prepare" type="button">Prepare proof</button>
-    <button id="certify" type="button">Certify this post</button>
-    <button id="verify" type="button">Check post proofs</button>
-    <button id="demo" type="button">Open badge placement demo</button>
+    <p class="lead">
+      Attach a proof to an X post, or check the proofs on this tab.
+    </p>
+    <section>
+      <h2>Author</h2>
+      <p>
+        Prepare a reference, add it as the final line of your post, then certify
+        the published post.
+      </p>
+      <button id="prepare" type="button" class="secondary">
+        Prepare proof
+      </button>
+      <button id="certify" type="button">Certify this post</button>
+    </section>
+    <section>
+      <h2>Reader</h2>
+      <p>
+        Show Heron badges beside posts on this tab that carry a valid proof.
+      </p>
+      <button id="verify" type="button">Check post proofs</button>
+    </section>
     <p id="status" role="status"></p>
+    <button id="demo" type="button" class="link">
+      Open badge placement demo
+    </button>
   </body>
 </html>
