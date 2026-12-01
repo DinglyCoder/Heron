@@ -20,7 +20,7 @@ Mock mode replaces X's consent screen and API with a local stand-in, so you can 
 npm run dev
 ```
 
-Open `http://127.0.0.1:3210/`, click **Connect X (read only)**, and sign in as `@heron_owner` (account `111`) or `@someone_else` (account `222`). The page links three sample posts: one by `@heron_owner`, one by `@someone_else`, and an older version of an edited `@heron_owner` post. The extension works with mock mode too. Any other post ID returns a not-found error.
+Open `http://127.0.0.1:3210/`, click **Connect X (read only)**, and sign in as `@heron_owner` (account `111`) or `@someone_else` (account `222`). The page links four sample posts: one by `@heron_owner`, one by `@someone_else`, and the older and current versions of an edited `@heron_owner` post. The extension works with mock mode too. Any other post ID returns a not-found error.
 
 ## Run the live test
 

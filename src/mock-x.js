@@ -22,6 +22,12 @@ export const mockPosts = [
     authorId: mockAccounts.owner.id,
     returnedId: "1800000000000000003",
   },
+  {
+    id: "1800000000000000003",
+    label: "Current version of the edited post",
+    authorId: mockAccounts.owner.id,
+    previousId: "1800000000000000004",
+  },
 ];
 
 export const mockAuthorizePath = "/mock-x/authorize";
@@ -51,7 +57,9 @@ export function createMockX({ origin }) {
         created_at: "2026-11-01T14:00:00Z",
         edit_history_tweet_ids: post.returnedId
           ? [post.id, post.returnedId]
-          : [post.id],
+          : post.previousId
+            ? [post.previousId, post.id]
+            : [post.id],
       },
     });
   }

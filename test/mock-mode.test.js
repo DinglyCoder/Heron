@@ -4,7 +4,7 @@ import { createMockX, mockPosts } from "../src/mock-x.js";
 import { createSmokeTest } from "../src/smoke-app.js";
 
 const origin = "http://127.0.0.1:3210";
-const [ownPost, otherPost, editedPost] = mockPosts;
+const [ownPost, otherPost, editedPost, currentPost] = mockPosts;
 
 function mockApp() {
   const handle = createSmokeTest({
@@ -71,6 +71,15 @@ test("mock mode runs the full sign-in and lookup flow without network", async ()
   const edited = await lookup(request, cookie, editedPost.id);
   assert.match(edited.body, /verdict warn/);
   assert.match(edited.body, /X returned a different version/);
+
+  const current = await lookup(request, cookie, currentPost.id);
+  assert.match(current.body, /verdict ok/);
+  assert.match(
+    current.body,
+    new RegExp(
+      `<code>${editedPost.id}</code> → <code>${currentPost.id}</code>`,
+    ),
+  );
 
   const missing = await lookup(request, cookie, "1");
   assert.equal(missing.status, 404);
