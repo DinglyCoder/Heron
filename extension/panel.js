@@ -42,6 +42,9 @@ check.addEventListener("click", async () => {
 document
   .querySelector("#open")
   .addEventListener("click", () => openTestPage(null));
+chrome.runtime.onMessage.addListener((message) => {
+  if (message?.type === "heron:detect-post") detectPost();
+});
 chrome.tabs.onActivated.addListener(detectPost);
 chrome.tabs.onUpdated.addListener((_tabId, change) => {
   if (change.url || change.status === "complete") detectPost();
