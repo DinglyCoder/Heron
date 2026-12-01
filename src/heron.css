@@ -314,6 +314,7 @@ article::before {
 }
 [data-testid="tweetText"] {
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   margin: 0.25rem 0 0;
 }
 [role="status"] {
