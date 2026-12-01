@@ -103,6 +103,22 @@ test("the extension forwards only the post ID from supported X permalinks", () =
     getXPostId(`https://twitter.com/i/web/status/${ownPostId}`),
     ownPostId,
   );
+  assert.equal(
+    getXPostId(`https://x.com/author/status/${ownPostId}/photo/1`),
+    ownPostId,
+  );
+  assert.equal(
+    getXPostId(`https://x.com/author/status/${ownPostId}/video/2/`),
+    ownPostId,
+  );
+  assert.equal(
+    getXPostId(`https://x.com/author/status/${ownPostId}/photo/5`),
+    null,
+  );
+  assert.equal(
+    getXPostId(`https://x.com/author/status/${ownPostId}/analytics`),
+    null,
+  );
   assert.equal(getXPostId("https://x.com/home"), null);
   assert.equal(
     getXPostId(`https://x.com.evil.example/author/status/${ownPostId}`),
