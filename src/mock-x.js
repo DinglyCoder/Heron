@@ -8,23 +8,23 @@ export const mockAccounts = {
 export const mockPosts = [
   {
     id: "1800000000000000001",
-    label: "Your post",
+    label: "Post by @heron_owner",
     authorId: mockAccounts.owner.id,
   },
   {
     id: "1800000000000000002",
-    label: "Another account's post",
+    label: "Post by @someone_else",
     authorId: mockAccounts.other.id,
   },
   {
     id: "1800000000000000004",
-    label: "Older version of an edited post",
+    label: "Older version of an edited @heron_owner post",
     authorId: mockAccounts.owner.id,
     returnedId: "1800000000000000003",
   },
   {
     id: "1800000000000000003",
-    label: "Current version of the edited post",
+    label: "Current version of the edited @heron_owner post",
     authorId: mockAccounts.owner.id,
     previousId: "1800000000000000004",
   },
