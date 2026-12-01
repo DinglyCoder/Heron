@@ -37,6 +37,15 @@ async function api(path, input) {
 
 const steps = ["Passkey", "Personhood", "Prepare", "Publish on X", "Certify"];
 
+function setStep(step) {
+  document.querySelectorAll(".steps li").forEach((item, index) => {
+    item.classList.toggle("done", index < step);
+    item.classList.toggle("current", index === step);
+    if (index === step) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  });
+}
+
 function render(title, markup, step) {
   const progress =
     step === undefined
@@ -156,8 +165,7 @@ async function home() {
     find("#reference").hidden = false;
     find("#prepare").textContent = "Prepare another proof";
     find("#prepare").classList.add("secondary");
-    find(".steps .current")?.classList.replace("current", "done");
-    find('.steps [data-step="4"]')?.classList.add("current");
+    setStep(3);
     say("The reference is reserved for 30 minutes.");
   });
   action("#copy", async () => {
