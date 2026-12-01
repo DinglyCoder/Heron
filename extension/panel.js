@@ -8,6 +8,11 @@ function say(message, tone = "") {
   status.dataset.tone = tone;
 }
 
+chrome.tabs.onActivated.addListener(() => say(""));
+chrome.tabs.onUpdated.addListener((_tabId, change, tab) => {
+  if (tab.active && change.status === "loading") say("");
+});
+
 document.querySelector("#demo").addEventListener("click", () => {
   void chrome.tabs.create({ url: chrome.runtime.getURL("demo.html") });
 });
