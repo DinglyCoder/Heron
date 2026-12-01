@@ -7,27 +7,102 @@
     <style>
       :root {
         color-scheme: light dark;
+        --bg: #f5f7fa;
+        --card: #fff;
+        --text: #17202a;
+        --muted: #5b6875;
+        --border: #d9e0e7;
+        --accent: #1d6fd8;
+        --accent-text: #fff;
+        --ok: #127a43;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0f1419;
+          --card: #182028;
+          --text: #e7edf3;
+          --muted: #9aa8b5;
+          --border: #2c3946;
+          --accent: #4c9bff;
+          --accent-text: #08111b;
+          --ok: #5fd896;
+        }
       }
       body {
         font:
           1rem/1.5 system-ui,
           sans-serif;
-        margin: 1.25rem;
+        background: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 1.25rem;
       }
       h1 {
-        font-size: 1.5rem;
+        font-size: 1.4rem;
+        margin: 0 0 0.25rem;
+      }
+      .muted {
+        color: var(--muted);
+        margin-top: 0;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 0.75rem;
+        padding: 1rem;
+        margin: 1rem 0;
+      }
+      .card h2 {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--muted);
+        margin: 0 0 0.35rem;
+      }
+      #post {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      #post.found {
+        color: var(--ok);
+        font-weight: 600;
       }
       button {
         font: inherit;
-        padding: 0.45rem 0.75rem;
+        font-weight: 600;
+        width: 100%;
+        padding: 0.55rem 0.75rem;
+        border-radius: 0.5rem;
+        border: 1px solid var(--accent);
+        background: var(--accent);
+        color: var(--accent-text);
+        cursor: pointer;
+        margin-bottom: 0.5rem;
+      }
+      button.secondary {
+        background: transparent;
+        color: var(--accent);
+      }
+      button:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      #status {
+        font-size: 0.9rem;
+        color: var(--muted);
       }
     </style>
     <script type="module" src="panel.js"></script>
   </head>
   <body>
     <h1>Heron</h1>
-    <p>Open a post on X to check its author and version.</p>
-    <button id="check" type="button">Check this post</button>
+    <p class="muted">Check who wrote an X post and which version X returns.</p>
+    <section class="card">
+      <h2>Current tab</h2>
+      <p id="post">Looking for an X post…</p>
+    </section>
+    <button id="check" type="button" disabled>Check this post</button>
+    <button id="open" type="button" class="secondary">Open test page</button>
     <p id="status" role="status"></p>
   </body>
 </html>

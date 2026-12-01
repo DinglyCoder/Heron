@@ -1,10 +1,14 @@
 import { createServer } from "node:http";
+import { createMockX } from "./mock-x.js";
 import { createSmokeTest } from "./smoke-app.js";
 
 const hostname = "127.0.0.1";
 const port = 3210;
 const origin = `http://${hostname}:${port}`;
-const clientId = process.env.X_CLIENT_ID;
+const mock = process.argv.includes("--mock")
+  ? createMockX({ origin })
+  : undefined;
+const clientId = mock ? "heron-mock-client" : process.env.X_CLIENT_ID;
 
 if (!clientId) {
   console.error(
@@ -16,7 +20,8 @@ if (!clientId) {
 const handleRequest = createSmokeTest({
   origin,
   clientId,
-  clientSecret: process.env.X_CLIENT_SECRET,
+  clientSecret: mock ? undefined : process.env.X_CLIENT_SECRET,
+  mock,
 });
 
 createServer(async (request, response) => {
@@ -36,5 +41,7 @@ createServer(async (request, response) => {
       .end("The local test hit an unexpected error.");
   }
 }).listen(port, hostname, () =>
-  console.log(`Heron X integration test listening at ${origin}`),
+  console.log(
+    `Heron X integration test listening at ${origin}${mock ? " (mock X, no credentials or network)" : ""}`,
+  ),
 );

@@ -19,6 +19,7 @@ export function createXClient({
   clientSecret,
   redirectUri,
   fetcher = fetch,
+  authorizeUrl = "https://x.com/i/oauth2/authorize",
 }) {
   async function request(path, options) {
     const response = await fetcher(new URL(path, apiOrigin), {
@@ -35,7 +36,7 @@ export function createXClient({
   }
 
   function authorizationUrl(state, verifier) {
-    const url = new URL("https://x.com/i/oauth2/authorize");
+    const url = new URL(authorizeUrl);
     url.search = new URLSearchParams({
       response_type: "code",
       client_id: clientId,
