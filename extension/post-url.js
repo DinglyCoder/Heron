@@ -25,8 +25,9 @@ export function getXPostId(value) {
   ) {
     return null;
   }
-  const match = /^\/(?:[a-z0-9_]+|i\/web)\/status\/([0-9]{1,19})(?:\/(?:photo|video)\/[1-4])?\/?$/i.exec(
-    url.pathname,
-  );
+  const match =
+    /^\/(?:[a-z0-9_]+|i\/web)\/status\/([0-9]{1,19})(?:\/(?:photo|video)\/[1-4])?\/?$/i.exec(
+      url.pathname,
+    );
   return match?.[1] ?? null;
 }
