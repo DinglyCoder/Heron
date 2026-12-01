@@ -3,10 +3,20 @@
   "private": true,
   "type": "module",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.13"
   },
   "scripts": {
-    "start": "node src/server.js",
+    "build": "esbuild extension/post-content.js extension/public-proofs.js --bundle --platform=browser --target=chrome131 --outdir=extension/dist",
+    "dev": "npm run build && node src/heron-server.js --demo",
+    "start": "node src/heron-server.js",
+    "x:diagnostic": "node src/server.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "@simplewebauthn/browser": "13.3.0",
+    "@simplewebauthn/server": "13.3.3",
+    "@worldcoin/idkit-core": "4.6.0",
+    "esbuild": "0.28.2",
+    "viem": "2.58.8"
   }
 }

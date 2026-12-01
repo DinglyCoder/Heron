@@ -13,11 +13,19 @@ const ownerId = "111";
 const otherId = "222";
 const text = "X API fixture <with markup> 🪶";
 
-function fixture({ clientSecret, postStatus = 200 } = {}) {
+function fixture({
+  clientSecret,
+  postStatus = 200,
+  forbiddenPath,
+  forbiddenProblem = { detail: "fixture private detail" },
+} = {}) {
   const calls = [];
   const fetcher = async (url, options) => {
     assert.equal(url.origin, "https://api.x.com");
     calls.push({ url, ...options });
+    if (url.pathname === forbiddenPath) {
+      return Response.json(forbiddenProblem, { status: 403 });
+    }
     if (url.pathname === "/2/oauth2/token") {
       return Response.json({ access_token: "fixture-token", expires_in: 7200 });
     }
@@ -159,6 +167,57 @@ test("confidential OAuth sends client credentials only to X's token endpoint", a
   );
   assert.equal(calls[0].body.has("client_id"), false);
 });
+
+for (const [path, operation] of [
+  ["/2/oauth2/token", "OAuth token exchange (POST /2/oauth2/token)"],
+  ["/2/users/me", "account lookup (GET /2/users/me)"],
+]) {
+  test(`a 403 at ${path} identifies the failing step without exposing X's response`, async () => {
+    const { begin, request, calls } = fixture({ forbiddenPath: path });
+    const { callback, flowCookie } = await begin();
+    const response = await request("GET", callback, { cookie: flowCookie });
+    assert.equal(response.status, 502);
+    assert.ok(
+      response.body.includes(`X returned HTTP 403 during ${operation}.`),
+    );
+    assert.doesNotMatch(response.body, /fixture private detail|fixture-token/);
+    assert.equal(calls.at(-1).url.pathname, path);
+  });
+}
+
+for (const { problem, code } of [
+  {
+    problem: {
+      type: "https://api.x.com/2/problems/client-forbidden",
+      reason: "client-not-enrolled",
+      detail: "fixture private detail",
+      client_id: "fixture-client",
+    },
+    code: "client-not-enrolled",
+  },
+  {
+    problem: {
+      type: "https://api.x.com/2/problems/not-authorized-for-resource",
+      detail: "client IP not allowed: 192.0.2.1",
+    },
+    code: "client-ip-not-allowed",
+  },
+]) {
+  test(`an account lookup shows the ${code} diagnostic without private details`, async () => {
+    const { begin, request } = fixture({
+      forbiddenPath: "/2/users/me",
+      forbiddenProblem: problem,
+    });
+    const { callback, flowCookie } = await begin();
+    const response = await request("GET", callback, { cookie: flowCookie });
+    assert.equal(response.status, 502);
+    assert.ok(response.body.includes(`X reported ${code}.`));
+    assert.doesNotMatch(
+      response.body,
+      /fixture private detail|fixture-client|192\.0\.2\.1/,
+    );
+  });
+}
 
 test("an authenticated user can distinguish their post from another account's post", async () => {
   const { begin, finish, request } = fixture();

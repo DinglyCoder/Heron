@@ -1,0 +1,80 @@
+:root {
+  font:
+    16px/1.55 system-ui,
+    sans-serif;
+  color: #172d2c;
+  background: #f6f7f2;
+  color-scheme: light;
+}
+
+body {
+  max-width: 42rem;
+  margin: 2rem auto;
+  padding: 0 1rem;
+}
+header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 3rem;
+}
+header a:first-child {
+  font-size: 1.3rem;
+  font-weight: 750;
+}
+a {
+  color: #185d51;
+}
+h1 {
+  font-size: 2rem;
+  letter-spacing: -0.04em;
+  margin-bottom: 0.85rem;
+}
+button,
+input,
+textarea {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  border: 1px solid #246759;
+  border-radius: 0.5rem;
+  background: #e1efe5;
+  padding: 0.4rem 0.75rem;
+  margin: 0.5rem 0.5rem 0.5rem 0;
+  color: #193d35;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+textarea,
+input {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid #acbcb5;
+  padding: 0.55rem;
+  border-radius: 0.4rem;
+}
+p,
+label {
+  margin-block: 0.65rem;
+}
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #e9eee9;
+  border-radius: 0.45rem;
+  padding: 1rem;
+}
+article {
+  background: white;
+  border: 1px solid #d1dfd5;
+  border-radius: 0.6rem;
+  padding: 1rem;
+}
+[data-testid="tweetText"] {
+  white-space: pre-wrap;
+}
+[role="status"] {
+  min-height: 1.5em;
+}

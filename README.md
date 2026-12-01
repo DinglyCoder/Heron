@@ -1,30 +1,56 @@
 # Heron
 
-Heron is a browser extension project for public proof-of-personhood on X. This repository starts with a local X integration test for the data Heron needs before it can certify a post.
+Heron adds proof badges to matching X posts in Chrome. An author approves the exact published text with a passkey. A Heron-signed receipt binds the text hash, the X post ID, and a proof reference included in the post. The badge means a verified human approved the text. X remains the composer and feed.
 
-The Chrome side panel passes a post ID to a local test page. The page runs read-only OAuth 2.0 with PKCE, gets the connected account's stable ID, and compares it with the author and edit history returned by X. The result is an integration diagnostic. It hashes the text returned by X and keeps post text and OAuth tokens out of the result.
+## Run the free local demo
 
-## Run the local tests
+Use Node.js 22.13 or newer and Chrome 137 or newer.
 
-Use Node.js 22 or newer. The tests use X API fixtures and run without dependencies, credentials, or network access.
+```sh
+npm ci
+npm run dev
+```
+
+1. Open `chrome://extensions`, turn on **Developer mode**, and **Load unpacked** using this repo's `extension/` folder. Reload Heron if it's already installed.
+2. Go to [local Heron](http://localhost:3211/) and click **Create passkey → Enable test credential → Prepare proof**. Copy the `heron:…` reference.
+3. Click **Open the local demo feed**. Paste the reference on its own final line and click **Publish sample**. Keep this tab open.
+4. On the demo feed tab, click the Heron toolbar icon, then **Certify this post**. Review the text in the new Heron tab and click **Approve with passkey**. The public proof page opens after approval.
+5. Return to the demo feed tab. Open Heron from the toolbar and click **Check post proofs**. The sample now shows **Heron demo proof** beside its timestamp. Clicking it opens the public receipt.
+
+To try the same workflow on X, prepare a fresh reference, add it on the final line of a plain-text post, and publish through X. Open the published post's permalink before clicking **Certify this post**. The badge stays labeled as a demo when signed with a local test credential. Badge checks use only the proof references on the selected tab; the extension compares rendered text locally. X OAuth, API credits, and an X API key are unnecessary. X restricts scraping. Review its terms before distributing the overlay. [X Terms of Service](https://x.com/en/tos)
+
+The local demo uses a file-backed SQLite database and a local receipt key under `.heron-data/demo/`. The server only listens on loopback. Use `http://localhost:3211` as the passkey origin. A sample remains visible on its demo tab until that tab reloads or publishes another sample.
+
+## Connect World ID and Base Sepolia
+
+The real configuration uses the same flow with a World ID Proof of Human enrollment and a revocable Ethereum Attestation Service credential on Base Sepolia. Heron checks the declared issuer, schema, commitment, expiration, and revocation when serving a live receipt. The receipt signature is issued by Heron after passkey approval. The proof page shows the attestation link separately.
+
+Configure a World ID app and action with v4 Proof of Human. Register a revocable EAS schema on Base Sepolia with `bytes32 credentialCommitment`, using the [EAS schema registry](https://base-sepolia.easscan.org/schemas). Fund the issuer wallet with Base Sepolia test ETH. [World ID integration](https://docs.world.org/world-id/idkit/integrate) · [EAS deployments](https://github.com/ethereum-attestation-service/eas-contracts)
+
+Set these environment variables in a SOPS-encrypted dotenv file under `secrets/`:
+
+| Variable                                                        | Value                                              |
+| --------------------------------------------------------------- | -------------------------------------------------- |
+| `HERON_ORIGIN`                                                  | Public HTTPS origin of the Heron companion service |
+| `HERON_WORLD_APP_ID`, `HERON_WORLD_RP_ID`, `HERON_WORLD_ACTION` | World Developer Portal configuration               |
+| `HERON_WORLD_SIGNING_KEY`                                       | World ID relying-party signing key                 |
+| `HERON_BASE_RPC_URL`, `HERON_EAS_SCHEMA`                        | Base Sepolia RPC URL and the schema UID            |
+| `HERON_EAS_SIGNER`                                              | Base Sepolia issuer wallet private key             |
+| `HERON_RECEIPT_SIGNING_KEY`                                     | Ed25519 private key as base64 PKCS#8 DER           |
+
+Set `heronOrigin` in `extension/config.js` and the matching host permission in `extension/manifest.json` to that HTTPS origin before building the extension. Route the public HTTPS origin to `127.0.0.1:3211`, preserving the host header. Run a single Heron process for this pilot.
+
+```sh
+npm run build
+with-secrets secrets/heron.sops.env -- npm start
+```
+
+Real accounts and receipts use `.heron-data/real/`. Keep the issuer key and database backed up together. Demo enrollment is available only under `npm run dev`. The initial format covers visible plain-text bodies. The extension checks up to 25 marked posts per click. Recheck to refresh credential status.
+
+## Tests
 
 ```sh
 npm test
 ```
 
-## Run the live test
-
-1. In the [X Developer Console](https://console.x.com/), enable OAuth 2.0 user authentication on a test app with read access. Register `http://127.0.0.1:3210/oauth/callback` as an exact callback URL. Use the OAuth 2.0 Client ID as `X_CLIENT_ID`. For a confidential client such as a Web App, also set `X_CLIENT_SECRET`. Check that the app can use `/2/users/me` and `/2/tweets/:id`. X charges for API usage.
-2. Store the values in a SOPS-encrypted dotenv file at `secrets/x.sops.env` and start the test server.
-
-   ```sh
-   with-secrets secrets/x.sops.env -- npm start
-   ```
-
-3. In Chrome, open `chrome://extensions`, enable **Developer mode**, then **Load unpacked** and select `extension/`. Open a public X post you own, click Heron’s toolbar icon, and choose **Check this post**. The side panel opens the test page at `http://127.0.0.1:3210/`. You can also open that URL directly and enter a post ID.
-4. Click **Connect X (read only)** and authorize using the account that wrote the post. Click **Run post lookup**. Expect `authorMatches: true`, the same signed-in account and author IDs, and `exactVersionReturned: true` for a current, unedited post.
-5. Open a second account’s public post and run the lookup again. Expect `authorMatches: false`. With access to both accounts, disconnect, switch accounts on X, reconnect, then repeat. Expect the match to flip. If you have an edited post, try the current and older IDs and compare the requested ID, returned ID, and version list.
-
-The loopback server keeps authorization state and short-lived X access tokens in memory. Disconnecting or restarting clears the local session. The extension sends the selected post ID using Chrome’s `activeTab` permission. No X write scope or refresh-token scope is requested.
-
-References: [X OAuth 2.0 with PKCE](https://docs.x.com/fundamentals/authentication/oauth-2-0/authorization-code), [X user lookup](https://docs.x.com/x-api/users/get-my-user), [X post lookup examples](https://github.com/xdevplatform/docs/blob/main/x-api/posts/lookup/quickstart.mdx), and [X API pricing](https://docs.x.com/x-api/getting-started/pricing).
+The optional legacy X OAuth diagnostic runs separately on port 3210 via `npm run x:diagnostic`. Run it only if you want to test X account lookup and post versions through the official API. It uses `X_CLIENT_ID` and, for confidential apps, `X_CLIENT_SECRET`. Register `http://127.0.0.1:3210/oauth/callback` for that diagnostic. It is independent of the badge workflow.
