@@ -4,10 +4,20 @@
   "version": "0.3.0",
   "minimum_chrome_version": "137",
   "description": "Certify posts and view Heron proofs beside matching X posts.",
+  "icons": {
+    "16": "icons/heron-16.png",
+    "32": "icons/heron-32.png",
+    "48": "icons/heron-48.png",
+    "128": "icons/heron-128.png"
+  },
   "permissions": ["activeTab", "scripting", "sidePanel"],
   "host_permissions": ["http://localhost:3211/*"],
   "action": {
-    "default_title": "Open Heron"
+    "default_title": "Open Heron",
+    "default_icon": {
+      "16": "icons/heron-16.png",
+      "32": "icons/heron-32.png"
+    }
   },
   "background": {
     "service_worker": "background.js"

@@ -4,144 +4,186 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Heron</title>
+    <link rel="stylesheet" href="theme.css" />
     <style>
-      :root {
-        color-scheme: light dark;
-        --bg: #f6f7f2;
-        --card: #fff;
-        --text: #172d2c;
-        --muted: #5a6b68;
-        --border: #d1dfd5;
-        --accent: #1f6b5c;
-        --accent-soft: #e1efe5;
-        --accent-text: #fff;
-        --ok: #17663f;
-        --ok-bg: #e5f5eb;
-        --bad: #a3261b;
-        --bad-bg: #fdecea;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #0f1615;
-          --card: #17211f;
-          --text: #e4eeeb;
-          --muted: #9db0ab;
-          --border: #2b3b37;
-          --accent: #5cc4a8;
-          --accent-soft: #1d332d;
-          --accent-text: #08130f;
-          --ok: #6fd99d;
-          --ok-bg: #133022;
-          --bad: #ff8f84;
-          --bad-bg: #3a1714;
-        }
-      }
       body {
-        font:
-          1rem/1.5 system-ui,
-          sans-serif;
         margin: 0;
-        padding: 1.25rem;
-        background: var(--bg);
-        color: var(--text);
+        min-height: 100vh;
+        position: relative;
+        isolation: isolate;
+        display: flex;
+        flex-direction: column;
       }
-      h1 {
-        font-size: 1.4rem;
-        margin: 0;
+      .tide {
+        height: 15.5rem;
+      }
+      header {
+        padding: 1.4rem 1.25rem 0;
+        color: var(--on-tide);
       }
       .lead {
-        color: var(--muted);
-        margin: 0.25rem 0 1rem;
+        color: var(--on-tide-muted);
+        font-size: 0.92rem;
+        margin: 0.6rem 0 0;
+        max-width: 22rem;
+      }
+      main {
+        padding: 2.6rem 1rem 1rem;
+        display: grid;
+        gap: 0.9rem;
       }
       section {
+        position: relative;
         background: var(--card);
-        border: 1px solid var(--border);
-        border-radius: 0.75rem;
-        padding: 0.85rem 1rem;
-        margin-bottom: 0.85rem;
+        border-radius: 1.75rem 1.75rem 1.75rem 0.6rem;
+        box-shadow: var(--shadow);
+        padding: 1.15rem 1.2rem 1.2rem;
+      }
+      section + section {
+        border-radius: 0.6rem 1.75rem 1.75rem 1.75rem;
+      }
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin: 0 0 0.35rem;
+      }
+      .eyebrow span {
+        display: grid;
+        place-items: center;
+        width: 1.7rem;
+        height: 1.7rem;
+        border-radius: 50%;
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      .eyebrow svg {
+        width: 0.95rem;
+        height: 0.95rem;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       h2 {
-        font-size: 0.75rem;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: var(--muted);
-        margin: 0 0 0.25rem;
+        font-size: 1.2rem;
+        margin: 0;
       }
       section p {
         font-size: 0.875rem;
         color: var(--muted);
-        margin: 0 0 0.6rem;
+        margin: 0 0 0.85rem;
       }
-      button {
+      section button {
         display: block;
         width: 100%;
-        font: inherit;
-        font-weight: 600;
-        padding: 0.5rem 0.75rem;
-        margin-top: 0.5rem;
-        border-radius: 0.5rem;
-        border: 1px solid var(--accent);
-        background: var(--accent);
-        color: var(--accent-text);
-        cursor: pointer;
-      }
-      button.secondary {
-        background: var(--accent-soft);
-        color: var(--text);
-      }
-      button.link {
-        border: 0;
-        background: none;
-        color: var(--accent);
-        font-weight: 500;
-        text-decoration: underline;
+        margin-top: 0.55rem;
       }
       #status {
-        font-size: 0.9rem;
-        min-height: 1.5em;
+        margin: 0;
+        font-size: 0.875rem;
       }
-      #status:not(:empty) {
-        border-radius: 0.5rem;
-        padding: 0.5rem 0.75rem;
-        background: var(--accent-soft);
+      #status:empty {
+        margin-top: -0.9rem;
       }
-      #status[data-tone="error"] {
-        color: var(--bad);
-        background: var(--bad-bg);
+      footer {
+        margin-top: auto;
+        padding: 0 1rem 1.25rem;
+        text-align: center;
       }
-      #status[data-tone="success"] {
-        color: var(--ok);
-        background: var(--ok-bg);
+      button.link {
+        width: auto;
+        padding: 0.4rem 0.8rem;
+        background: none;
+        box-shadow: none;
+        color: var(--accent);
+        font-weight: 600;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 0.2em;
+      }
+      button.link:hover:not(:disabled) {
+        transform: none;
+        box-shadow: none;
+        color: var(--accent-strong);
       }
     </style>
     <script type="module" src="panel.js"></script>
   </head>
   <body>
-    <h1>Heron</h1>
-    <p class="lead">
-      Attach a proof to an X post, or check the proofs on this tab.
-    </p>
-    <section>
-      <h2>Author</h2>
-      <p>
-        Prepare a reference, add it as the final line of your post, then certify
-        the published post.
+    <svg
+      class="tide"
+      viewBox="0 0 400 260"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        class="foam"
+        d="M0 0H400V214C330 248 260 196 190 214S70 256 0 222Z"
+      />
+      <path
+        class="light"
+        d="M0 0H400V184C320 222 250 160 180 184S60 228 0 192Z"
+      />
+      <path
+        class="mid"
+        d="M0 0H400V150C320 190 240 124 170 152S60 192 0 160Z"
+      />
+      <path
+        class="deep"
+        d="M0 0H400V112C310 150 230 88 160 116S50 150 0 120Z"
+      />
+      <path class="line" d="M0 70C80 40 150 104 240 70S350 40 400 64" />
+    </svg>
+    <header>
+      <div class="brand"><img src="icons/heron.svg" alt="" />Heron</div>
+      <p class="lead">
+        Attach a proof to an X post, or check the proofs on this tab.
       </p>
-      <button id="prepare" type="button" class="secondary">
-        Prepare proof
+    </header>
+    <main>
+      <section>
+        <div class="eyebrow">
+          <span aria-hidden="true"
+            ><svg viewBox="0 0 24 24">
+              <path
+                d="M4 20c3-1 5-2.5 7-4.5L19 7.5a2.1 2.1 0 0 0-3-3L8 12.5C6 14.5 5 17 4 20z"
+              /></svg
+          ></span>
+          <h2>Author</h2>
+        </div>
+        <p>
+          Prepare a reference, add it as the final line of your post, then
+          certify the published post.
+        </p>
+        <button id="prepare" type="button" class="secondary">
+          Prepare proof
+        </button>
+        <button id="certify" type="button">Certify this post</button>
+      </section>
+      <section>
+        <div class="eyebrow">
+          <span aria-hidden="true"
+            ><svg viewBox="0 0 24 24">
+              <path
+                d="M2.5 12c2.5-4.5 5.8-7 9.5-7s7 2.5 9.5 7c-2.5 4.5-5.8 7-9.5 7s-7-2.5-9.5-7z"
+              />
+              <circle cx="12" cy="12" r="3" /></svg
+          ></span>
+          <h2>Reader</h2>
+        </div>
+        <p>
+          Show Heron badges beside posts on this tab that carry a valid proof.
+        </p>
+        <button id="verify" type="button">Check post proofs</button>
+      </section>
+      <p id="status" role="status"></p>
+    </main>
+    <footer>
+      <button id="demo" type="button" class="link">
+        Open badge placement demo
       </button>
-      <button id="certify" type="button">Certify this post</button>
-    </section>
-    <section>
-      <h2>Reader</h2>
-      <p>
-        Show Heron badges beside posts on this tab that carry a valid proof.
-      </p>
-      <button id="verify" type="button">Check post proofs</button>
-    </section>
-    <p id="status" role="status"></p>
-    <button id="demo" type="button" class="link">
-      Open badge placement demo
-    </button>
+    </footer>
   </body>
 </html>

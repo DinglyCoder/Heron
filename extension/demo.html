@@ -4,52 +4,130 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Heron demo feed</title>
+    <link rel="icon" href="icons/heron.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="theme.css" />
     <style>
-      :root {
-        color-scheme: light dark;
-      }
       body {
-        font:
-          1rem/1.6 system-ui,
-          sans-serif;
-        max-width: 36rem;
-        margin: 3rem auto;
-        padding: 0 1rem;
+        margin: 0;
+        min-height: 100vh;
+        position: relative;
+        isolation: isolate;
+      }
+      .tide {
+        height: 22rem;
+      }
+      .shell {
+        max-width: 38rem;
+        margin: 0 auto;
+        padding: 1.75rem 1.25rem 3rem;
+      }
+      header {
+        color: var(--on-tide);
+        margin-bottom: 2.5rem;
+      }
+      h1 {
+        font-size: clamp(1.9rem, 5vw, 2.4rem);
+        margin: 1.75rem 0 0.4rem;
+      }
+      .lead {
+        color: var(--on-tide-muted);
+        margin: 0;
+      }
+      main {
+        display: grid;
+        gap: 1rem;
       }
       article {
-        border-block-start: 1px solid GrayText;
-        padding: 0.75rem 0;
+        display: grid;
+        grid-template-columns: 2.75rem 1fr;
+        gap: 0 0.9rem;
+        background: var(--card);
+        border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 0.5rem;
+        box-shadow: var(--shadow);
+        padding: 1.1rem 1.3rem;
+      }
+      article::before {
+        content: attr(data-initial);
+        grid-row: span 2;
+        display: grid;
+        place-items: center;
+        width: 2.75rem;
+        height: 2.75rem;
+        border-radius: 50%;
+        background: var(--button);
+        color: var(--accent-text);
+        font-family: var(--display);
+        font-weight: 600;
+      }
+      article + article::before {
+        background: var(--accent-soft);
+        color: var(--accent);
+      }
+      [data-testid="User-Name"] a {
+        color: var(--muted);
+        text-decoration: none;
+        margin-inline-start: 0.25rem;
       }
       article p {
-        margin: 0.25rem 0;
+        margin: 0.2rem 0 0;
       }
     </style>
     <script type="module" src="demo.js"></script>
   </head>
   <body>
-    <h1>Heron demo feed</h1>
-    <p>
-      Sample posts for testing badge placement. The first post has a demo proof.
-    </p>
-    <main>
-      <article data-testid="tweet">
-        <div data-testid="User-Name">
-          <strong>Robin</strong>
-          <a href="https://x.com/demo_robin/status/1800000000000000001"
-            ><time datetime="2026-11-30">Nov 30</time></a
-          >
-        </div>
-        <p>Found a quiet spot by the river this morning.</p>
-      </article>
-      <article data-testid="tweet">
-        <div data-testid="User-Name">
-          <strong>Jamie</strong>
-          <a href="https://x.com/demo_jamie/status/1800000000000000002"
-            ><time datetime="2026-11-30">Nov 30</time></a
-          >
-        </div>
-        <p>Anyone have a favorite trail near town?</p>
-      </article>
-    </main>
+    <svg
+      class="tide"
+      viewBox="0 0 1440 400"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <path
+        class="foam"
+        d="M0 0H1440V330C1250 380 1080 280 860 314S430 404 0 338Z"
+      />
+      <path
+        class="light"
+        d="M0 0H1440V284C1230 340 1040 236 820 276S400 366 0 296Z"
+      />
+      <path
+        class="mid"
+        d="M0 0H1440V232C1200 300 1010 182 780 230S360 316 0 246Z"
+      />
+      <path
+        class="deep"
+        d="M0 0H1440V166C1220 230 1000 112 760 164S330 250 0 184Z"
+      />
+      <path class="line" d="M0 110C240 56 470 172 760 112S1210 42 1440 96" />
+    </svg>
+    <div class="shell">
+      <header>
+        <div class="brand"><img src="icons/heron.svg" alt="" />Heron</div>
+        <h1>Demo feed</h1>
+        <p class="lead">
+          Sample posts for testing badge placement. The first post has a demo
+          proof.
+        </p>
+      </header>
+      <main>
+        <article data-testid="tweet" data-initial="R">
+          <div data-testid="User-Name">
+            <strong>Robin</strong>
+            <a href="https://x.com/demo_robin/status/1800000000000000001"
+              ><time datetime="2026-11-30">Nov 30</time></a
+            >
+          </div>
+          <p>Found a quiet spot by the river this morning.</p>
+        </article>
+        <article data-testid="tweet" data-initial="J">
+          <div data-testid="User-Name">
+            <strong>Jamie</strong>
+            <a href="https://x.com/demo_jamie/status/1800000000000000002"
+              ><time datetime="2026-11-30">Nov 30</time></a
+            >
+          </div>
+          <p>Anyone have a favorite trail near town?</p>
+        </article>
+      </main>
+    </div>
   </body>
 </html>
