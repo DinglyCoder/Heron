@@ -9,8 +9,8 @@ body {
   isolation: isolate;
   overflow-x: hidden;
 }
-.tide {
-  height: 27rem;
+.gate {
+  height: 30rem;
 }
 .shell {
   box-sizing: border-box;
@@ -28,29 +28,29 @@ header {
   margin-bottom: 3.25rem;
 }
 .mode {
+  font-family: var(--mono);
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  padding: 0.25rem 0.7rem;
+  letter-spacing: 0.04em;
+  text-transform: lowercase;
+  padding: 0.25rem 0.75rem;
   border-radius: 999px;
-  color: #f7d995;
-  background: rgb(227 167 47 / 0.16);
-  box-shadow: inset 0 0 0 1px rgb(227 167 47 / 0.45);
+  color: var(--on-gate);
+  background: rgb(246 238 236 / 0.08);
+  box-shadow: inset 0 0 0 1px rgb(246 238 236 / 0.3);
 }
 header .nav {
   margin-inline-start: auto;
-  color: var(--on-tide);
-  font-weight: 600;
+  color: var(--on-gate);
+  font-weight: 500;
   text-decoration: none;
   padding: 0.45rem 1rem;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
+  box-shadow: inset 0 0 0 1px rgb(246 238 236 / 0.35);
   transition: background-color 160ms ease;
 }
 header .nav:hover {
-  color: var(--on-tide);
-  background: rgb(255 255 255 / 0.12);
+  color: var(--on-gate);
+  background: rgb(246 238 236 / 0.1);
 }
 
 main {
@@ -60,19 +60,8 @@ main {
   box-shadow: var(--shadow);
   padding: 2rem 2.5rem 1.75rem;
 }
-main::after {
-  /* A soft crest of water along the card's lower edge. */
-  content: "";
-  position: absolute;
-  inset: auto 2.5rem -0.6rem;
-  height: 1.2rem;
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  background: var(--card);
-  opacity: 0.55;
-  z-index: -1;
-}
 h1 {
-  font-size: clamp(2rem, 5vw, 2.6rem);
+  font-size: clamp(2rem, 5vw, 2.75rem);
   margin: 0.25rem 0 0.75rem;
 }
 h1 + p {
@@ -105,7 +94,7 @@ main > p > button,
   box-sizing: border-box;
   padding: 0.3rem;
   margin: 0 0 1.75rem;
-  border-radius: 1.6rem;
+  border-radius: 999px;
   background: var(--accent-soft);
   font-size: 0.82rem;
   color: var(--muted);
@@ -126,7 +115,7 @@ main > p > button,
   height: 1.5rem;
   border-radius: 50%;
   background: var(--card);
-  font-weight: 700;
+  font-family: var(--mono);
   font-size: 0.72rem;
 }
 .steps .done {
@@ -140,12 +129,12 @@ main > p > button,
 .steps .current {
   background: var(--button);
   color: var(--accent-text);
-  font-weight: 650;
-  box-shadow: 0 8px 18px -12px rgb(20 38 58 / 0.9);
+  font-weight: 600;
+  box-shadow: 0 8px 18px -12px rgb(45 24 39 / 0.9);
 }
 .steps .current::before {
-  background: var(--bill);
-  color: var(--heron-900);
+  background: var(--bone);
+  color: var(--oxblood);
 }
 
 textarea,
@@ -153,7 +142,7 @@ input {
   box-sizing: border-box;
   width: 100%;
   margin: 0;
-  border: 1.5px solid var(--border);
+  border: 1px solid var(--border);
   background: var(--bg);
   color: var(--text);
   padding: 0.8rem 1rem;
@@ -166,7 +155,7 @@ textarea:focus,
 input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgb(79 122 163 / 0.22);
+  box-shadow: 0 0 0 4px rgb(197 123 113 / 0.22);
 }
 label {
   display: block;
@@ -198,22 +187,21 @@ code {
   overflow: hidden;
   margin-top: 0.75rem;
   padding: 1.1rem 1.4rem 0.6rem;
-  border-radius: 2rem 2rem 2rem 0.75rem;
+  border-radius: var(--radius-lg);
   background:
     radial-gradient(
       120% 140% at 100% 0%,
-      rgb(79 122 163 / 0.18),
+      rgb(197 123 113 / 0.2),
       transparent 60%
     ),
     var(--accent-soft);
 }
 #reference::before {
-  content: "Your proof reference";
+  content: "your proof reference";
   display: block;
+  font-family: var(--mono);
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
   color: var(--muted);
 }
 #marker {
@@ -266,7 +254,7 @@ code {
   margin: 1.25rem 0;
   padding: 1.1rem 1.4rem;
   border-radius: var(--radius-lg);
-  box-shadow: inset 0 0 0 1.5px var(--border);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
 .meta dt {
   color: var(--muted);
@@ -292,7 +280,7 @@ article {
   grid-template-columns: 2.75rem 1fr;
   gap: 0 0.9rem;
   background: var(--bg);
-  border-radius: var(--radius-lg) var(--radius-lg) var(--radius-lg) 0.5rem;
+  border-radius: var(--radius-lg);
   padding: 1.1rem 1.3rem;
   margin-top: 1.25rem;
 }
@@ -306,7 +294,6 @@ article::before {
   border-radius: 50%;
   background: var(--button);
   color: var(--accent-text);
-  font-family: var(--display);
   font-weight: 600;
 }
 [data-testid="User-Name"] time {
@@ -323,34 +310,11 @@ article::before {
 }
 
 footer {
-  position: relative;
   margin-top: auto;
-  padding: 6rem 1.25rem 2.25rem;
+  padding: 5rem 1.25rem 2.25rem;
   text-align: center;
   font-size: 0.85rem;
   color: var(--muted);
-}
-.shore {
-  position: absolute;
-  inset: auto 0 0;
-  width: 100%;
-  height: 9rem;
-  z-index: -1;
-  pointer-events: none;
-}
-.shore .foam {
-  fill: var(--accent-soft);
-}
-.shore .light {
-  fill: var(--heron-200);
-  opacity: 0.6;
-}
-
-@media (prefers-color-scheme: dark) {
-  .shore .light {
-    fill: var(--tide-mid);
-    opacity: 0.5;
-  }
 }
 
 @media (max-width: 34rem) {
@@ -362,7 +326,7 @@ footer {
   }
   main {
     padding: 1.5rem 1.35rem 1.25rem;
-    border-radius: 1.75rem;
+    border-radius: 1.6rem;
   }
   main > button {
     width: 100%;
@@ -372,28 +336,5 @@ footer {
     gap: 0;
     padding: 0.3rem;
     font-size: 0;
-  }
-}
-
-.wader {
-  position: absolute;
-  top: 3.5rem;
-  right: max(1.5rem, calc(50% - 39rem));
-  width: 15rem;
-  z-index: -1;
-  pointer-events: none;
-  fill: none;
-  stroke: rgb(255 255 255 / 0.2);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.wader .bill {
-  fill: rgb(227 167 47 / 0.55);
-  stroke: none;
-}
-@media (max-width: 75rem) {
-  .wader {
-    display: none;
   }
 }
