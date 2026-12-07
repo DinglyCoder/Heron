@@ -81,10 +81,10 @@ export function installBadgePreview(hosts, postPath, demoPostId) {
       badge.textContent = demoPostId ? "Heron demo proof" : "Heron preview";
       badge.title = "Heron badge placement demo";
       badge.style.cssText =
-        "display:inline-flex;align-items:center;gap:.35em;margin-inline-start:.4rem;padding:.1em .6em .1em .3em;border-radius:999px;background:#33597f;color:#fff;font:600 .75rem/1.4 system-ui,sans-serif;text-decoration:none;white-space:nowrap;vertical-align:middle;box-shadow:0 1px 3px rgba(20,38,58,.3)";
+        "display:inline-flex;align-items:center;gap:.35em;margin-inline-start:.4rem;padding:.1em .6em .1em .3em;border-radius:999px;background:#173d4a;color:#fbfcf8;font:600 .75rem/1.4 system-ui,sans-serif;text-decoration:none;white-space:nowrap;vertical-align:middle;box-shadow:0 1px 3px rgba(9,26,36,.3)";
       const mark = document.createElement("span");
       mark.style.cssText =
-        "width:.6em;height:.6em;border-radius:50%;background:#e3a72f;box-shadow:0 0 0 2px rgba(255,255,255,.3)";
+        "width:.6em;height:.6em;border-radius:50%;background:#87b1ad;box-shadow:0 0 0 2px rgba(255,255,255,.3)";
       badge.prepend(mark);
       post.link.after(badge);
     }

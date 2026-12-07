@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import { createHeronApp } from "./heron-app.js";
 import { createRealIdentity } from "./heron-identity.js";
+import { homeIntro, informationPages } from "./heron-pages.js";
 import { openHeronStore } from "./heron-store.js";
 
 const demo = process.argv.includes("--demo");
@@ -87,43 +88,49 @@ const tide = `<svg class="tide" viewBox="0 0 1440 480" preserveAspectRatio="none
     <path class="line" d="M0 120C240 60 470 190 760 124S1210 46 1440 104"/>
     <path class="line" d="M0 162C300 112 520 236 820 168S1250 96 1440 150"/>
   </svg>`;
-const wader = `<svg class="wader" viewBox="0 0 240 320" aria-hidden="true">
-    <path d="M110 33C97 27 85 29 74 37"/>
-    <path d="M119 31c8 0 13 5 12 11-1 6-7 9-13 9-7 0-12-4-12-10s6-10 13-10z"/>
-    <path d="M114 51c-10 18 22 32 18 58-3 20-26 22-25 42"/>
-    <path d="M107 151c12-12 58-10 88 22 9 10 16 24 21 40-24-6-55-7-77-14-22-7-38-27-32-48z"/>
-    <path d="M182 196c10 10 22 16 36 20"/>
-    <path d="M148 206l-5 64M163 208l7 62"/>
-    <path d="M86 272c26-10 54 8 82-2s40-6 56-2"/>
-    <path d="M108 292c22-6 40 4 62-1"/>
-    <path class="bill" d="M130 37l46 9-46 2z"/>
-  </svg>`;
 const shore = `<svg class="shore" viewBox="0 0 1440 200" preserveAspectRatio="none" aria-hidden="true">
     <path class="light" d="M0 92C220 40 430 150 720 96S1200 20 1440 70V200H0Z"/>
     <path class="foam" d="M0 132C260 86 470 186 760 132S1230 70 1440 116V200H0Z"/>
   </svg>`;
 const maximumBodySize = 128 * 1024;
 
-function page() {
+function page(pathname) {
+  const info = informationPages[pathname];
+  const home = pathname === "/";
+  const current = (path) => (pathname === path ? ' aria-current="page"' : "");
   return `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Heron</title>
-  <meta name="theme-color" content="#1d3550">
+  <title>${info ? `${info.title} | Heron` : "Heron"}</title>
+  <meta name="theme-color" content="#c9d5c7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#091a24" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/icons/heron.svg" type="image/svg+xml">
   <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/heron.css">
-  <script type="module" src="/heron.js"></script>
+  ${info ? "" : '<script type="module" src="/heron.js"></script>'}
 </head>
 <body data-demo="${demo}">
   ${tide}
-  ${wader}
   <div class="shell">
-    <header><a class="brand" href="/"><img src="/icons/heron.svg" alt="" width="40" height="40">Heron</a>${demo ? '<span class="mode">Demo mode</span><a class="nav" href="/demo">Demo feed</a>' : ""}</header>
-    <main id="app"><h1>Heron</h1><p>Loading…</p></main>
-    <noscript>Enable JavaScript to view this proof or use your passkey.</noscript>
+    <header>
+      <div class="brand-group"><a class="brand" href="/"${current("/")}><img src="/icons/heron.svg" alt="" width="40" height="40">Heron</a>${demo ? '<span class="mode">Demo mode</span>' : ""}</div>
+      <nav aria-label="Main navigation">
+        <a href="/about"${current("/about")}>About</a>
+        <a href="/install"${current("/install")}>Install &amp; use</a>
+        ${demo ? `<a href="/demo"${current("/demo")}>Demo feed</a>` : ""}
+      </nav>
+    </header>
+    ${
+      info
+        ? `<main class="page-card info-page">${info.content}</main>`
+        : `<main class="${home ? "home-page" : "flow-page"}">
+      ${home ? homeIntro : ""}
+      <div id="app" class="page-card"><p role="status">Loading…</p></div>
+      <noscript>Enable JavaScript to view this proof or use your passkey.</noscript>
+    </main>`
+    }
   </div>
   <footer>${shore}Human-approved posts, verified by Heron.</footer>
 </body>
@@ -186,16 +193,20 @@ createServer(async (request, response) => {
     if (
       url.pathname === "/" ||
       url.pathname === "/certify" ||
+      Object.hasOwn(informationPages, url.pathname) ||
       url.pathname.startsWith("/proof/") ||
       (demo && url.pathname === "/demo")
     ) {
-      if (!url.pathname.startsWith("/proof/")) {
+      if (
+        !url.pathname.startsWith("/proof/") &&
+        !Object.hasOwn(informationPages, url.pathname)
+      ) {
         const { cookie } = app.openSession(request.headers.cookie, true);
         if (cookie) response.setHeader("set-cookie", cookie);
       }
       return response
         .writeHead(200, { "content-type": "text/html; charset=utf-8" })
-        .end(page());
+        .end(page(url.pathname));
     }
     return response.writeHead(404).end("Page not found");
   } catch {

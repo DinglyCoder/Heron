@@ -13,6 +13,7 @@ import { getXPostId, isXId } from "../extension/post-url.js";
 
 const app = document.querySelector("#app");
 const demo = document.body.dataset.demo === "true";
+const titleTag = location.pathname === "/" ? "h2" : "h1";
 const fragment = new URLSearchParams(location.hash.slice(1));
 if (location.hash)
   history.replaceState(null, "", location.pathname + location.search);
@@ -56,8 +57,8 @@ function render(title, markup, step) {
               `<li data-step="${index + 1}" class="${index < step ? "done" : index === step ? "current" : ""}"${index === step ? ' aria-current="step"' : ""}>${name}</li>`,
           )
           .join("")}</ol>`;
-  app.innerHTML = `${progress}<h1></h1>${markup}<p role="status"></p>`;
-  find("h1").textContent = title;
+  app.innerHTML = `${progress}<${titleTag}></${titleTag}>${markup}<p role="status"></p>`;
+  find(titleTag).textContent = title;
 }
 
 function say(message, tone = "") {
@@ -152,7 +153,7 @@ async function home() {
   }
   render(
     "Prepare a post proof",
-    `<p>Write your post in X. Add the reference below on its own final line, publish in X, then select <strong>Certify this post</strong> in Heron.</p>
+    `<p>${demo ? "Write a sample in the local demo feed or compose a post on X." : "Write your post on X."} Add the reference on its own final line, publish, then select <strong>Certify this post</strong> in Heron.</p>
     <button id="prepare">Prepare proof</button><div id="reference" hidden>
     <pre id="marker"></pre><button id="copy" class="secondary">Copy reference</button></div>
     ${demo ? '<p><a href="/demo" target="_blank" rel="noopener">Open the local demo feed</a></p>' : ""}`,
@@ -267,7 +268,7 @@ function demoFeed() {
   render(
     "Local demo feed",
     `<p>Publish a sample here to exercise Heron without X. Include your proof reference on the final line.</p>
-    <label for="sample">Sample post</label><textarea id="sample" rows="4">I signed this sample with Heron. 🪶</textarea>
+    <label for="sample">Sample post</label><textarea id="sample" rows="4">I signed this sample with Heron.</textarea>
     <button id="publish">Publish sample</button><div id="posts"></div>`,
   );
   action("#publish", () => {

@@ -15,53 +15,44 @@
     system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
 
-  /* Great blue heron: slate plumage, dark crown, golden bill, rust thighs. */
-  --heron-900: #14263a;
-  --heron-800: #1d3550;
-  --heron-700: #274766;
-  --heron-600: #33597f;
-  --heron-500: #4f7aa3;
-  --heron-400: #7c9dbe;
-  --heron-300: #a9c0d6;
-  --heron-200: #d2dfeb;
-  --heron-100: #e8eff6;
-  --heron-50: #f3f6fa;
-  --bill: #e3a72f;
+  /* Swatches sampled from Low Tide, lightest to darkest. */
+  --sage: #c9d5c7;
+  --sea-glass: #87b1ad;
+  --teal: #3d767d;
+  --deep-water: #173d4a;
+  --ink: #091a24;
 
-  --bg: var(--heron-50);
-  --card: #fff;
-  --text: var(--heron-900);
-  --muted: #4e6278;
-  --border: var(--heron-200);
-  --accent: var(--heron-600);
-  --accent-strong: var(--heron-700);
-  --accent-soft: var(--heron-100);
-  --accent-text: #fff;
-  --button: linear-gradient(
-    160deg,
-    #3d6890 0%,
-    var(--heron-600) 45%,
-    #29496a 100%
-  );
-  --code: #edf2f8;
+  --bg: #eef2eb;
+  --card: #fbfcf8;
+  --text: var(--ink);
+  --muted: #395454;
+  --border: #b6c8bf;
+  --accent: #2c646a;
+  --accent-strong: var(--deep-water);
+  --accent-soft: #e3ece4;
+  --accent-text: #fbfcf8;
+  --button: linear-gradient(155deg, var(--accent), var(--deep-water));
+  --focus: var(--accent);
+  --focus-halo: rgb(61 118 125 / 0.24);
+  --code: #edf2eb;
   --ok: #1d6a4c;
   --ok-bg: #e2f2ea;
   --warn: #8a4519;
   --warn-bg: #fbede2;
   --bad: #a3261b;
   --bad-bg: #fdecea;
-  --tide-deep: var(--heron-800);
-  --tide-mid: var(--heron-600);
-  --tide-light: var(--heron-400);
-  --tide-foam: var(--heron-200);
-  --tide-line: rgb(255 255 255 / 0.16);
-  --on-tide: #fff;
-  --on-tide-muted: var(--heron-200);
+  --tide-deep: var(--teal);
+  --tide-mid: var(--sea-glass);
+  --tide-light: var(--sage);
+  --tide-foam: var(--sea-glass);
+  --tide-line: rgb(23 61 74 / 0.13);
+  --on-tide: var(--text);
+  --on-tide-muted: var(--muted);
   --shadow:
-    0 1px 2px rgb(20 38 58 / 0.06), 0 28px 60px -28px rgb(20 38 58 / 0.45);
-  --radius-xl: 2.25rem;
-  --radius-lg: 1.5rem;
-  --radius-md: 1.1rem;
+    0 1px 2px rgb(9 26 36 / 0.06), 0 24px 55px -34px rgb(9 26 36 / 0.33);
+  --radius-xl: 1.75rem;
+  --radius-lg: 1.1rem;
+  --radius-md: 0.8rem;
 
   color: var(--text);
   background: var(--bg);
@@ -71,29 +62,30 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #0a1520;
-    --card: #102030;
-    --text: #e4ecf4;
-    --muted: #9fb3c8;
-    --border: #22374d;
-    --accent: #8db4da;
-    --accent-strong: #b5cfe8;
-    --accent-soft: #17293c;
-    --accent-text: #0a1520;
-    --button: linear-gradient(160deg, #a7c6e4 0%, #8db4da 50%, #7099c2 100%);
-    --code: #0c1a28;
+    --bg: var(--ink);
+    --card: #102730;
+    --text: #eff5ed;
+    --muted: #b1c6bf;
+    --border: #33535a;
+    --accent: #a7c9c2;
+    --accent-strong: var(--sage);
+    --accent-soft: #19363d;
+    --accent-text: var(--ink);
+    --button: linear-gradient(155deg, var(--sage), var(--sea-glass));
+    --focus: var(--sea-glass);
+    --focus-halo: rgb(135 177 173 / 0.24);
+    --code: #0c2028;
     --ok: #74d3a6;
     --ok-bg: #11301f;
     --warn: #f0a979;
     --warn-bg: #36200f;
     --bad: #ff8f84;
     --bad-bg: #3a1714;
-    --tide-deep: #0d1d2d;
-    --tide-mid: #17324d;
-    --tide-light: #24496c;
-    --tide-foam: #17293c;
-    --tide-line: rgb(169 192 214 / 0.14);
-    --on-tide-muted: var(--heron-300);
+    --tide-deep: var(--deep-water);
+    --tide-mid: var(--teal);
+    --tide-light: var(--deep-water);
+    --tide-foam: var(--teal);
+    --tide-line: rgb(201 213 199 / 0.13);
     --shadow: 0 1px 2px rgb(0 0 0 / 0.3), 0 28px 60px -28px rgb(0 0 0 / 0.75);
   }
 }
@@ -119,7 +111,7 @@ a:hover {
 }
 
 :focus-visible {
-  outline: 3px solid var(--bill);
+  outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
 
@@ -138,10 +130,8 @@ a:hover {
   text-decoration: none;
 }
 .brand img {
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: 50%;
-  box-shadow: 0 0 0 3px rgb(255 255 255 / 0.18);
+  width: 2.25rem;
+  height: 2.25rem;
 }
 
 .tide {
@@ -153,15 +143,19 @@ a:hover {
 }
 .tide .deep {
   fill: var(--tide-deep);
+  opacity: 0.15;
 }
 .tide .mid {
   fill: var(--tide-mid);
+  opacity: 0.22;
 }
 .tide .light {
   fill: var(--tide-light);
+  opacity: 0.26;
 }
 .tide .foam {
   fill: var(--tide-foam);
+  opacity: 0.11;
 }
 .tide .line {
   fill: none;
@@ -185,7 +179,7 @@ button {
   padding: 0.75rem 1.45rem;
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.18),
-    0 10px 24px -14px rgb(20 38 58 / 0.8);
+    0 10px 24px -14px rgb(9 26 36 / 0.65);
   transition:
     transform 160ms ease,
     box-shadow 160ms ease,
@@ -195,7 +189,7 @@ button:hover:not(:disabled) {
   transform: translateY(-1px);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.18),
-    0 14px 28px -14px rgb(20 38 58 / 0.9);
+    0 14px 28px -14px rgb(9 26 36 / 0.75);
 }
 button:active:not(:disabled) {
   transform: translateY(0);
@@ -203,7 +197,7 @@ button:active:not(:disabled) {
 button.secondary {
   background: var(--card);
   color: var(--accent-strong);
-  box-shadow: inset 0 0 0 1.5px var(--heron-300);
+  box-shadow: inset 0 0 0 1.5px var(--border);
 }
 button.secondary:hover:not(:disabled) {
   background: var(--accent-soft);

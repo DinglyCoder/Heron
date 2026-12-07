@@ -1,5 +1,14 @@
 /* Companion app layout. Shared tokens and components live in extension/theme.css. */
 
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f7f9f8;
+    --card: #fff;
+    --border: #cadbd6;
+    --code: #f1f6f3;
+  }
+}
+
 body {
   margin: 0;
   min-height: 100vh;
@@ -15,7 +24,7 @@ body {
 .shell {
   box-sizing: border-box;
   width: 100%;
-  max-width: 46rem;
+  max-width: 68rem;
   margin: 0 auto;
   padding: 1.75rem 1.25rem 0;
   flex: 1;
@@ -25,7 +34,15 @@ header {
   align-items: center;
   flex-wrap: wrap;
   gap: 0.75rem 1rem;
-  margin-bottom: 3.25rem;
+  justify-content: space-between;
+  margin-bottom: clamp(2rem, 5vw, 3.75rem);
+}
+.brand-group,
+header nav {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
 }
 .mode {
   font-size: 0.72rem;
@@ -34,48 +51,169 @@ header {
   text-transform: uppercase;
   padding: 0.25rem 0.7rem;
   border-radius: 999px;
-  color: #f7d995;
-  background: rgb(227 167 47 / 0.16);
-  box-shadow: inset 0 0 0 1px rgb(227 167 47 / 0.45);
+  color: var(--accent-strong);
+  background: var(--accent-soft);
+  box-shadow: inset 0 0 0 1px var(--border);
 }
-header .nav {
-  margin-inline-start: auto;
-  color: var(--on-tide);
+header nav a {
+  color: var(--text);
+  font-size: 0.9rem;
   font-weight: 600;
   text-decoration: none;
-  padding: 0.45rem 1rem;
+  padding: 0.4rem 0.7rem;
   border-radius: 999px;
-  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / 0.35);
-  transition: background-color 160ms ease;
 }
-header .nav:hover {
-  color: var(--on-tide);
-  background: rgb(255 255 255 / 0.12);
+header nav a:hover,
+header nav a[aria-current="page"] {
+  color: var(--accent-strong);
+  background: var(--accent-soft);
 }
 
-main {
-  position: relative;
+.page-card {
+  border: 1px solid var(--border);
   background: var(--card);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow);
-  padding: 2rem 2.5rem 1.75rem;
+  padding: clamp(1.35rem, 4vw, 2.5rem);
 }
-main::after {
-  /* A soft crest of water along the card's lower edge. */
-  content: "";
-  position: absolute;
-  inset: auto 2.5rem -0.6rem;
-  height: 1.2rem;
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  background: var(--card);
-  opacity: 0.55;
-  z-index: -1;
+.flow-page,
+.home-page #app {
+  max-width: 43rem;
+  margin-inline: auto;
+}
+.home-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12rem, 34%);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  border: 1px solid var(--sea-glass);
+  background: #fff;
+  color: var(--ink);
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
+  box-shadow: var(--shadow);
+}
+.hero-copy {
+  padding: clamp(1.45rem, 5vw, 3.65rem);
+}
+.hero-copy h1 {
+  max-width: 13ch;
+  margin: 0;
+}
+.hero-copy p {
+  max-width: 36ch;
+  color: #395454;
+  margin: 0.85rem 0 1.4rem;
+}
+.hero-waves {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(
+    165deg,
+    var(--sage),
+    var(--sea-glass) 28%,
+    var(--teal) 56%,
+    var(--deep-water) 84%,
+    var(--ink)
+  );
+}
+.hero-waves path {
+  fill: none;
+  stroke: rgb(244 251 245 / 0.35);
+  stroke-width: 1.2;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  border-radius: 999px;
+  background: var(--button);
+  color: var(--accent-text);
+  font-weight: 650;
+  padding: 0.65rem 1.15rem;
+  text-decoration: none;
+}
+.cta:hover {
+  color: var(--accent-text);
+  text-decoration: underline;
+}
+.home-intro .cta {
+  background: linear-gradient(155deg, #2c646a, var(--deep-water));
+  color: #fff;
+}
+.home-intro a:focus-visible {
+  outline-color: var(--deep-water);
+}
+.hero-link,
+.hero-link:hover {
+  display: inline-block;
+  margin: 0.6rem 0 0.6rem 0.8rem;
+  color: var(--deep-water);
+}
+
+.info-page {
+  max-width: 53rem;
+  margin-inline: auto;
+}
+.hero-copy h1,
+.info-page h1 {
+  font-size: clamp(2.45rem, 6vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+}
+.page-lead {
+  max-width: 56ch;
+}
+.info-section {
+  border-top: 1px solid var(--border);
+  margin-top: 1.75rem;
+  padding-top: 1.35rem;
+}
+.info-section h2 {
+  margin-top: 0;
+}
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+}
+.feature-grid > div,
+.info-note {
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+.feature-grid h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.feature-grid p {
+  margin: 0.35rem 0 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+}
+.info-note {
+  margin: 1.2rem 0;
+}
+.guide-steps {
+  padding-inline-start: 1.5rem;
+}
+.guide-steps li {
+  padding-inline-start: 0.35rem;
+  margin-block: 0.7rem;
+}
+.guide-steps li::marker {
+  color: var(--accent);
+  font-weight: 700;
 }
 h1 {
   font-size: clamp(2rem, 5vw, 2.6rem);
   margin: 0.25rem 0 0.75rem;
 }
-h1 + p {
+h1 + p,
+.home-page #app > h2 + p {
   font-size: 1.075rem;
   color: var(--muted);
 }
@@ -89,8 +227,11 @@ p {
 strong {
   font-weight: 650;
 }
-main > button,
-main > p > button,
+.home-page #app > h2:first-of-type {
+  font-size: clamp(1.8rem, 4vw, 2.35rem);
+  margin: 0.25rem 0 0.75rem;
+}
+#app > button,
 #reference button {
   margin: 0.5rem 0.6rem 0.5rem 0;
 }
@@ -141,11 +282,11 @@ main > p > button,
   background: var(--button);
   color: var(--accent-text);
   font-weight: 650;
-  box-shadow: 0 8px 18px -12px rgb(20 38 58 / 0.9);
+  box-shadow: 0 8px 18px -12px rgb(9 26 36 / 0.75);
 }
 .steps .current::before {
-  background: var(--bill);
-  color: var(--heron-900);
+  background: var(--sage);
+  color: var(--ink);
 }
 
 textarea,
@@ -166,7 +307,7 @@ textarea:focus,
 input:focus {
   outline: none;
   border-color: var(--accent);
-  box-shadow: 0 0 0 4px rgb(79 122 163 / 0.22);
+  box-shadow: 0 0 0 4px var(--focus-halo);
 }
 label {
   display: block;
@@ -200,11 +341,7 @@ code {
   padding: 1.1rem 1.4rem 0.6rem;
   border-radius: 2rem 2rem 2rem 0.75rem;
   background:
-    radial-gradient(
-      120% 140% at 100% 0%,
-      rgb(79 122 163 / 0.18),
-      transparent 60%
-    ),
+    radial-gradient(120% 140% at 100% 0%, var(--focus-halo), transparent 60%),
     var(--accent-soft);
 }
 #reference::before {
@@ -339,17 +476,79 @@ footer {
   pointer-events: none;
 }
 .shore .foam {
-  fill: var(--accent-soft);
+  fill: var(--tide-foam);
+  opacity: 0.15;
 }
 .shore .light {
-  fill: var(--heron-200);
-  opacity: 0.6;
+  fill: var(--tide-light);
+  opacity: 0.23;
 }
 
-@media (prefers-color-scheme: dark) {
-  .shore .light {
-    fill: var(--tide-mid);
-    opacity: 0.5;
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes tide-drift {
+    from {
+      transform: translateX(-64px);
+    }
+  }
+
+  @keyframes content-arrival {
+    from {
+      opacity: 0.55;
+      transform: translateY(0.5rem);
+    }
+  }
+
+  .hero-waves .ripples {
+    animation: tide-drift 4.6s ease-out;
+  }
+
+  .hero-copy,
+  .info-page,
+  #app > :is(h1, h2:first-of-type),
+  #reference:not([hidden]),
+  #posts > article {
+    animation: content-arrival 400ms ease-out;
+  }
+
+  header nav a {
+    transition:
+      background-color 180ms ease,
+      color 180ms ease;
+  }
+
+  .cta,
+  .cta > span {
+    transition:
+      transform 180ms ease,
+      box-shadow 180ms ease;
+  }
+
+  .cta:hover,
+  .cta:focus-visible {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px -10px rgb(9 26 36 / 0.55);
+  }
+
+  .cta:hover > span,
+  .cta:focus-visible > span {
+    transform: translate(2px, -2px);
+  }
+}
+
+@media (max-width: 42rem) {
+  .home-intro,
+  .feature-grid {
+    grid-template-columns: 1fr;
+  }
+  .hero-waves {
+    height: 5.25rem;
+    background: linear-gradient(
+      105deg,
+      var(--sage),
+      var(--sea-glass),
+      var(--teal),
+      var(--deep-water)
+    );
   }
 }
 
@@ -360,11 +559,10 @@ footer {
   header {
     margin-bottom: 2.25rem;
   }
-  main {
-    padding: 1.5rem 1.35rem 1.25rem;
-    border-radius: 1.75rem;
+  header nav {
+    gap: 0.15rem;
   }
-  main > button {
+  #app > button {
     width: 100%;
     margin-right: 0;
   }
@@ -372,28 +570,5 @@ footer {
     gap: 0;
     padding: 0.3rem;
     font-size: 0;
-  }
-}
-
-.wader {
-  position: absolute;
-  top: 3.5rem;
-  right: max(1.5rem, calc(50% - 39rem));
-  width: 15rem;
-  z-index: -1;
-  pointer-events: none;
-  fill: none;
-  stroke: rgb(255 255 255 / 0.2);
-  stroke-width: 3;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.wader .bill {
-  fill: rgb(227 167 47 / 0.55);
-  stroke: none;
-}
-@media (max-width: 75rem) {
-  .wader {
-    display: none;
   }
 }
