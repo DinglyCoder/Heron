@@ -14,7 +14,11 @@ const cookieName = "heron_proof_session";
 const sessionLifetime = 8 * 60 * 60_000;
 const challengeLifetime = 5 * 60_000;
 const pendingLifetime = 30 * 60_000;
+const publishIntentLifetime = 10 * 60_000;
+const maximumLookupBatch = 25;
 const randomId = (size) => randomBytes(size).toString("base64url");
+const isBodyHash = (value) =>
+  typeof value === "string" && /^[a-f0-9]{64}$/.test(value);
 
 class AppError extends Error {
   constructor(status, message) {
@@ -75,7 +79,11 @@ export function createHeronApp({
   }
 
   async function activeAccount(account, at) {
-    if (account.expires_at <= at) return false;
+    if (
+      account.expires_at <= at ||
+      (account.revoked_at !== null && account.revoked_at <= at)
+    )
+      return false;
     if (demo) return account.assurance === "demo";
     return (
       account.assurance === "world-id" &&
@@ -273,6 +281,138 @@ export function createHeronApp({
       store.reserve(proofId, account.id, issued + pendingLifetime, issued);
       return { proofId };
     }
+    if (path === "/api/publish/intent/options") {
+      await assertActive(account);
+      const { bodyHash } = input ?? {};
+      if (!isBodyHash(bodyHash))
+        throw new AppError(400, "Hash the final plain-text draft first.");
+      return authOptions(session, "publish-intent", account, {
+        accountId: account.id,
+        bodyHash,
+      });
+    }
+    if (path === "/api/publish/intent") {
+      const flow = takeFlow(session, "publish-intent");
+      if (flow.payload.accountId !== account.id)
+        throw new AppError(401, "This approval belongs to another account.");
+      await approve(input, flow, account);
+      await assertActive(account);
+      const intentId = randomId(16);
+      const signingSessionId = randomId(16);
+      const expiresAt = now() + publishIntentLifetime;
+      store.reservePublishIntent(
+        intentId,
+        account.id,
+        signingSessionId,
+        flow.payload.bodyHash,
+        "passkey-signing-session",
+        expiresAt,
+        now(),
+      );
+      session.signingSessionId = signingSessionId;
+      session.signingSessionExpiresAt = expiresAt;
+      return { intentId, expiresAt };
+    }
+    if (path === "/api/publish/confirm") {
+      const { intentId, platform = "x", postId, bodyHash } = input ?? {};
+      if (
+        !isProofId(intentId) ||
+        platform !== "x" ||
+        !isXId(postId) ||
+        !isBodyHash(bodyHash)
+      )
+        throw new AppError(
+          400,
+          "Confirm the X post ID and hash of the published plain text.",
+        );
+      const intent = store.publishIntent(intentId);
+      if (!intent || intent.account_id !== account.id)
+        throw new AppError(409, "This publishing intent is unavailable.");
+      if (intent.draft_hash !== bodyHash)
+        throw new AppError(
+          409,
+          "The published text differs from the approved draft. Review the published version before creating a new proof.",
+        );
+      if (intent.completed_at !== null) {
+        const existing = store.postReceipt(intent.receipt_id);
+        if (
+          !existing ||
+          existing.platform !== platform ||
+          existing.post_id !== postId ||
+          existing.content_hash !== bodyHash
+        )
+          throw new AppError(
+            409,
+            "This publishing intent already created a different receipt.",
+          );
+        const result = await publicPostReceipt(existing);
+        return {
+          proofId: existing.id,
+          receiptId: existing.id,
+          state: result.state,
+        };
+      }
+
+      if (
+        intent.signing_session_id !== session.signingSessionId ||
+        session.signingSessionExpiresAt <= now()
+      )
+        throw new AppError(
+          409,
+          "This signing session expired. Approve the published version again.",
+        );
+      if (intent.expires_at <= now())
+        throw new AppError(409, "This publishing intent expired.");
+
+      await assertActive(account);
+      let receiptId;
+      do receiptId = randomId(16);
+      while (store.proof(receiptId) || store.postReceipt(receiptId));
+      const issuedAt = now();
+      const receipt = {
+        version: 2,
+        receiptId,
+        platform,
+        postId,
+        contentHash: bodyHash,
+        approvalMethod: intent.approval_method,
+        issuedAt,
+        credentialExpiresAt: account.expires_at,
+        assurance: account.assurance,
+        attestation: account.attestation,
+        credentialBinding: credentialCommitment(account),
+      };
+      const signature = sign(null, receiptBytes(receipt), issuerKey).toString(
+        "base64url",
+      );
+      const finalized = store.finalizePublishIntent(
+        intentId,
+        account.id,
+        {
+          id: receiptId,
+          version: 2,
+          platform,
+          postId,
+          contentHash: bodyHash,
+          issuedAt,
+          envelope: { receipt, signature },
+        },
+        issuedAt,
+      );
+      if (finalized.status === "conflict")
+        throw new AppError(
+          409,
+          "This publishing intent already created a different receipt.",
+        );
+      if (finalized.status === "invalid")
+        throw new AppError(409, "This publishing intent expired.");
+      const saved = finalized.receipt;
+      return {
+        proofId: saved.id,
+        receiptId: saved.id,
+        state: (await publicPostReceipt(saved)).state,
+      };
+    }
     if (path === "/api/certify/options") {
       await assertActive(account);
       const { proofId, postId, bodyHash } = input ?? {};
@@ -336,8 +476,59 @@ export function createHeronApp({
     throw new AppError(404, "Unknown Heron operation.");
   }
 
+  async function publicPostReceipt(row) {
+    const envelope = JSON.parse(row.envelope);
+    const { receipt, signature } = envelope;
+    if (
+      receipt.version !== 2 ||
+      receipt.receiptId !== row.id ||
+      !verify(
+        null,
+        receiptBytes(receipt),
+        publicKey,
+        Buffer.from(signature, "base64url"),
+      )
+    )
+      throw new AppError(500, "The stored proof signature did not verify.");
+    const date = now();
+    let state;
+    if (receipt.credentialExpiresAt <= date) state = "expired";
+    else {
+      const account = store.account(row.account_id);
+      if (!account) state = "unavailable";
+      else if (account.revoked_at !== null && account.revoked_at <= date)
+        state = "revoked";
+      else if (demo)
+        state = receipt.assurance === "demo" ? "verified" : "unavailable";
+      else if (receipt.assurance !== "world-id") state = "unavailable";
+      else {
+        try {
+          state = (await identity.active(
+            receipt.attestation,
+            receipt.credentialBinding,
+            date,
+          ))
+            ? "verified"
+            : "revoked";
+        } catch {
+          state = "unavailable";
+        }
+      }
+    }
+    return {
+      ...envelope,
+      issuerPublicKey,
+      active: state === "verified",
+      state,
+    };
+  }
+
   async function publicProof(proofId) {
-    const proof = isProofId(proofId) && store.proof(proofId);
+    if (!isProofId(proofId))
+      throw new AppError(404, "This proof has not been certified.");
+    const postReceipt = store.postReceipt(proofId);
+    if (postReceipt) return publicPostReceipt(postReceipt);
+    const proof = store.proof(proofId);
     if (!proof?.receipt)
       throw new AppError(404, "This proof has not been certified.");
     const envelope = JSON.parse(proof.receipt);
@@ -362,7 +553,46 @@ export function createHeronApp({
             receipt.credentialCommitment,
             date,
           )));
-    return { ...envelope, issuerPublicKey, active };
+    return {
+      ...envelope,
+      issuerPublicKey,
+      active,
+      state: active
+        ? "verified"
+        : receipt.credentialExpiresAt <= date
+          ? "expired"
+          : "revoked",
+    };
+  }
+
+  async function publicProofLookup(input) {
+    const { platform = "x", postIds } = input ?? {};
+    if (
+      platform !== "x" ||
+      !Array.isArray(postIds) ||
+      postIds.length > maximumLookupBatch ||
+      postIds.some((postId) => !isXId(postId))
+    )
+      throw new AppError(
+        400,
+        `Supply at most ${maximumLookupBatch} valid X post IDs.`,
+      );
+    const uniqueIds = [...new Set(postIds)];
+    const rows = new Map(
+      store
+        .postReceiptsForPosts(platform, uniqueIds)
+        .map((row) => [row.post_id, row]),
+    );
+    return {
+      results: await Promise.all(
+        uniqueIds.map(async (postId) => {
+          const row = rows.get(postId);
+          if (!row) return { postId, state: "unavailable" };
+          const result = await publicPostReceipt(row);
+          return { postId, ...result };
+        }),
+      ),
+    };
   }
 
   async function api(request) {
@@ -372,6 +602,20 @@ export function createHeronApp({
         return Response.json(
           await publicProof(pathname.slice("/api/proof/".length)),
         );
+      }
+      if (request.method === "POST" && pathname === "/api/proofs/lookup") {
+        if (
+          request.headers.get("content-type")?.split(";")[0] !==
+          "application/json"
+        )
+          throw new AppError(415, "Expected a JSON request.");
+        let input;
+        try {
+          input = await request.json();
+        } catch {
+          throw new AppError(400, "Invalid JSON request.");
+        }
+        return Response.json(await publicProofLookup(input));
       }
       const { session } = openSession(request.headers.get("cookie"), false);
       if (request.method === "GET" && pathname === "/api/session") {

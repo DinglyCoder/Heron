@@ -87,6 +87,116 @@
       #status:empty {
         margin-top: -0.9rem;
       }
+      .tag-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.55rem;
+      }
+      .tag-actions button {
+        margin: 0;
+      }
+      .tag-workspace {
+        margin-top: 0.9rem;
+        border-top: 1px solid var(--border);
+        padding-top: 0.9rem;
+      }
+      .tag-workspace[hidden], .tag-view[hidden] {
+        display: none;
+      }
+      .tag-view h3 {
+        font: 650 1rem/1.3 var(--display);
+        margin: 0 0 0.55rem;
+      }
+      .tag-view label {
+        display: block;
+        color: var(--muted);
+        font-size: 0.8rem;
+        font-weight: 650;
+        margin-top: 0.55rem;
+      }
+      .tag-view input[type="text"], .tag-view select {
+        box-sizing: border-box;
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 0.65rem;
+        background: var(--bg);
+        color: var(--text);
+        padding: 0.55rem 0.65rem;
+      }
+      .tag-view input[type="color"] {
+        width: 2.5rem;
+        height: 2rem;
+        border: 0;
+        padding: 0;
+        background: none;
+        vertical-align: middle;
+      }
+      .tag-checks, .managed-tags {
+        display: grid;
+        gap: 0.5rem;
+        margin-top: 0.55rem;
+      }
+      .tag-check {
+        display: flex !important;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 0 !important;
+        color: var(--text) !important;
+      }
+      .tag-dot {
+        width: 0.75rem;
+        height: 0.75rem;
+        border-radius: 0.25rem;
+        background: var(--tag-color);
+      }
+      .handle-confirm {
+        padding: 0.6rem;
+        border-radius: 0.65rem;
+        background: var(--warn-bg);
+      }
+      .managed-tag {
+        border: 1px solid var(--border);
+        border-radius: 0.8rem;
+        padding: 0.7rem;
+      }
+      .managed-tag header {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0;
+        color: var(--text);
+      }
+      .managed-tag header strong {
+        flex: 1;
+      }
+      .managed-tag button, .account-row button {
+        display: inline-block;
+        width: auto;
+        margin: 0;
+        padding: 0.35rem 0.65rem;
+        font-size: 0.75rem;
+      }
+      .account-list {
+        list-style: none;
+        padding: 0;
+        margin: 0.55rem 0 0;
+      }
+      .account-row {
+        display: flex;
+        align-items: center;
+        gap: 0.45rem;
+        padding-top: 0.35rem;
+        font-size: 0.78rem;
+      }
+      .account-row span {
+        flex: 1;
+      }
+      .inline-fields {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 0.5rem;
+        align-items: end;
+      }
       footer {
         margin-top: auto;
         padding: 0 1rem 1.25rem;
@@ -139,7 +249,7 @@
     <header>
       <div class="brand"><img src="icons/heron.svg" alt="" />Heron</div>
       <p class="lead">
-        Attach a proof to an X post, or check the proofs on this tab.
+        Publish with a proof, check visible posts, and add private account tags.
       </p>
     </header>
     <main>
@@ -154,13 +264,15 @@
           <h2>Author</h2>
         </div>
         <p>
-          Prepare a reference, add it as the final line of your post, then
-          certify the published post.
+          Open the marker-free composer to approve and publish a plain-text
+          post in one flow.
         </p>
-        <button id="prepare" type="button" class="secondary">
-          Prepare proof
+        <button id="prepare" type="button">
+          Post with Heron
         </button>
-        <button id="certify" type="button">Certify this post</button>
+        <button id="certify" type="button" class="secondary">
+          Certify legacy marked post
+        </button>
       </section>
       <section>
         <div class="eyebrow">
@@ -177,6 +289,41 @@
           Show Heron badges beside posts on this tab that carry a valid proof.
         </p>
         <button id="verify" type="button">Check post proofs</button>
+      </section>
+      <section id="personal-tags">
+        <div class="eyebrow">
+          <span aria-hidden="true">#</span>
+          <h2>Personal account tags</h2>
+        </div>
+        <p>
+          Add private labels to accounts you follow. Only you see these badges.
+        </p>
+        <div class="tag-actions">
+          <button id="tag-account" type="button">Tag account</button>
+          <button id="manage-tags" type="button" class="secondary">My tags</button>
+        </div>
+        <div id="tag-workspace" class="tag-workspace" hidden>
+          <div id="assign-view" class="tag-view" hidden>
+            <h3 id="assign-title">Tag account</h3>
+            <label for="account-choice">Account</label>
+            <select id="account-choice"></select>
+            <div id="tag-checks" class="tag-checks"></div>
+            <label id="handle-confirm-row" class="tag-check handle-confirm" hidden>
+              <input id="handle-confirm" type="checkbox" />
+              Confirm this handle before assigning tags. X did not expose a stable account ID.
+            </label>
+            <div class="inline-fields">
+              <label for="new-tag-name">New tag<input id="new-tag-name" type="text" maxlength="24" placeholder="e.g. Local news" /></label>
+              <label for="new-tag-color">Color<input id="new-tag-color" type="color" value="#5b668f" /></label>
+            </div>
+            <button id="create-tag" type="button" class="secondary">Create tag</button>
+            <button id="save-account-tags" type="button">Save account tags</button>
+          </div>
+          <div id="manage-view" class="tag-view" hidden>
+            <h3>My tags</h3>
+            <div id="managed-tags" class="managed-tags"></div>
+          </div>
+        </div>
       </section>
       <p id="status" role="status"></p>
     </main>

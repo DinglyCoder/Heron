@@ -17,6 +17,22 @@ export function splitPostProof(value) {
 }
 
 export function receiptBytes(receipt) {
+  if (receipt.version === 2)
+    return new TextEncoder().encode(
+      JSON.stringify([
+        "heron:post-receipt:v2",
+        receipt.receiptId,
+        receipt.platform,
+        receipt.postId,
+        receipt.contentHash,
+        receipt.approvalMethod,
+        receipt.issuedAt,
+        receipt.credentialExpiresAt,
+        receipt.assurance,
+        receipt.attestation ?? null,
+        receipt.credentialBinding,
+      ]),
+    );
   return new TextEncoder().encode(
     JSON.stringify([
       "heron:x-text:v1",
@@ -32,8 +48,14 @@ export function receiptBytes(receipt) {
   );
 }
 
+export function canonicalizePostBody(body) {
+  if (typeof body !== "string")
+    throw new TypeError("Post text must be a string");
+  return body.replace(/\r\n?/g, "\n").normalize("NFC");
+}
+
 export async function hashPostBody(body) {
-  const bytes = new TextEncoder().encode(body);
+  const bytes = new TextEncoder().encode(canonicalizePostBody(body));
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, "0"),
@@ -42,9 +64,23 @@ export async function hashPostBody(body) {
 
 export function receiptMatches(
   receipt,
-  { proofId, postId, bodyHash },
+  { proofId, platform = "x", postId, bodyHash, contentHash },
   now = Date.now(),
 ) {
+  const hash = bodyHash ?? contentHash;
+  if (receipt?.version === 2)
+    return (
+      isProofId(receipt.receiptId) &&
+      receipt.platform === platform &&
+      receipt.postId === postId &&
+      receipt.contentHash === hash &&
+      receipt.approvalMethod === "passkey-signing-session" &&
+      Number.isSafeInteger(receipt.issuedAt) &&
+      receipt.issuedAt <= now + 60_000 &&
+      Number.isSafeInteger(receipt.credentialExpiresAt) &&
+      receipt.credentialExpiresAt > now &&
+      ["demo", "world-id"].includes(receipt.assurance)
+    );
   return (
     Boolean(receipt) &&
     receipt.proofId === proofId &&

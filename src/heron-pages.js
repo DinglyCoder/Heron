@@ -5,8 +5,8 @@ export const homeIntro = `<section class="home-intro" aria-labelledby="home-titl
   <div class="hero-copy">
     <h1 id="home-title">Human-approved posts on X</h1>
     <p>Sign the exact text you publish and give readers a proof they can check.</p>
-    <a class="cta" href="/install">Install &amp; use <span aria-hidden="true">↗</span></a>
-    <a class="hero-link" href="/about">About Heron</a>
+    <a class="cta" href="/sample-proof">View a sample proof <span aria-hidden="true">↗</span></a>
+    <a class="hero-link" href="/install">Install &amp; use</a>
   </div>
   <svg class="hero-waves" viewBox="0 0 320 240" preserveAspectRatio="none" aria-hidden="true">
     <defs>
@@ -18,13 +18,33 @@ export const homeIntro = `<section class="home-intro" aria-labelledby="home-titl
   </svg>
 </section>`;
 
+const sampleProof = `<h1>Heron sample proof</h1>
+<p class="page-lead">Explore what readers see when they open a Heron proof. This example uses a fictional post and credential.</p>
+
+<section class="info-section">
+  <h2>Example post</h2>
+  <blockquote class="sample-post">Thanks to everyone who joined our community meetup. What should we talk about next time?</blockquote>
+  <p class="verdict ok">Example result: the published text matches the receipt.</p>
+</section>
+
+<section class="info-section">
+  <h2>What the receipt records</h2>
+  <dl class="meta">
+    <dt>X post ID</dt><dd><code>1800000000000000000</code></dd>
+    <dt>Receipt ID</dt><dd><code>c2FtcGxlLXByb29mLWlkIQ</code></dd>
+    <dt>Credential</dt><dd>Example personhood credential</dd>
+  </dl>
+  <p>On a live proof, Heron checks the receipt signature and whether the credential is active. Readers can compare the published text and post ID with the receipt; the public post needs no Heron marker.</p>
+</section>
+<a class="cta" href="/install">Install &amp; use Heron <span aria-hidden="true">↗</span></a>`;
+
 const about = `<h1>About Heron</h1>
 <p class="page-lead">Heron gives readers a way to recognize posts a verified person chose to stand behind.</p>
 
 <section class="info-section">
   <h2>From Hawkeye to Heron</h2>
   <p>Hawkeye began at ETHDenver as a Texas Blockchain hackathon project. It used Humanity Protocol and Chainlink to check personhood and published to X through a separate website.</p>
-  <p>Heron rebuilds that idea as a Chrome extension and companion site. You publish in X as usual, then approve the exact published text with a passkey. Heron signs a receipt that readers can open from the badge.</p>
+  <p>Heron rebuilds that idea as a Chrome extension and companion site. You approve the final draft with a passkey, publish ordinary text, and Heron signs a receipt that readers can open from the badge.</p>
   <a href="${hawkeye}">View the original Hawkeye project</a>
 </section>
 
@@ -67,23 +87,25 @@ npm run dev</pre></li>
 </section>
 
 <section class="info-section">
-  <h2>Publish and certify a sample</h2>
+  <h2>Publish a marker-free sample</h2>
   <ol class="guide-steps">
     <li>Select <strong>Create passkey</strong>, then <strong>Enable test credential</strong>. Use <strong>Sign in</strong> if you already created a passkey.</li>
-    <li>Select <strong>Prepare proof</strong> and copy the <code>heron:…</code> reference.</li>
-    <li>Open the local demo feed from Heron. Paste the reference on its own final line and click <strong>Publish sample</strong>. Keep that tab open.</li>
-    <li>On the demo feed tab, open Heron from the Chrome toolbar and click <strong>Certify this post</strong>. Review the text and select <strong>Approve with passkey</strong> to open the receipt.</li>
-    <li>Return to the feed. Open Heron and choose <strong>Check post proofs</strong>. Click the <strong>Heron demo proof</strong> badge beside the timestamp to see the receipt.</li>
+    <li>Write a question in <strong>Post with Heron</strong> and publish it. Your passkey approves the exact draft before the local adapter posts it.</li>
+    <li>Open the receipt from the <strong>Heron verified</strong> outcome. No <code>heron:…</code> marker is added to the post.</li>
+    <li>Open Heron from the Chrome toolbar and choose <strong>Check post proofs</strong>. Click the <strong>Heron demo proof</strong> badge beside the timestamp to inspect the receipt.</li>
+    <li>Open the badge placement demo, tag the seeded parody, sports, and finance accounts, and use <strong>My tags</strong> to rename, recolor, or remove labels.</li>
   </ol>
 </section>
 
 <section class="info-section">
   <h2>Use Heron on X</h2>
-  <p>Prepare a fresh reference, add it as the final line of a plain-text post, and publish on X. Open the published post’s permalink, then use <strong>Certify this post</strong> and approve the text. To see badges while reading X, open Heron on the tab you want to check and choose <strong>Check post proofs</strong>.</p>
+  <p>The prototype shares one publishing-adapter contract between the working local composer and the X browser observer. The adapter approves the final plain-text draft, observes the published post ID and text, and confirms the receipt without adding a marker. To see proof and personal-tag badges while reading X, open Heron on the tab and choose <strong>Check post proofs</strong>.</p>
+  <p class="info-note">Legacy <code>heron:…</code> receipts still open and can be certified from <strong>Certify legacy marked post</strong>.</p>
   <p class="info-note">Local test credentials produce demo badges, including on X. Live personhood verification requires a Heron service configured with World ID and Base Sepolia. <a href="${repository}#connect-world-id-and-base-sepolia">See the operator setup</a>.</p>
 </section>`;
 
 export const informationPages = {
   "/about": { title: "About", content: about },
   "/install": { title: "Install &amp; use", content: install },
+  "/sample-proof": { title: "Sample proof", content: sampleProof },
 };

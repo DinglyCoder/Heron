@@ -197,6 +197,13 @@ header nav a[aria-current="page"] {
 .info-note {
   margin: 1.2rem 0;
 }
+.sample-post {
+  margin: 0.75rem 0;
+  padding: 0.85rem 1rem;
+  background: var(--code);
+  border-inline-start: 3px solid var(--sea-glass);
+  border-radius: var(--radius-md);
+}
 .guide-steps {
   padding-inline-start: 1.5rem;
 }
@@ -316,6 +323,23 @@ label {
   margin-top: 1.25rem;
   margin-bottom: 0.4rem;
 }
+.optional {
+  color: var(--muted);
+  font-weight: 400;
+}
+.proof-result {
+  display: inline-flex;
+  margin: 0.5rem 0;
+  font-weight: 650;
+}
+.proof-result[hidden] {
+  display: none;
+}
+.demo-posts {
+  border-top: 1px solid var(--border);
+  margin-top: 1rem;
+  padding-top: 0.25rem;
+}
 pre {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -409,6 +433,21 @@ code {
   color: var(--muted);
 }
 .meta dd {
+  min-width: 0;
+  margin: 0;
+}
+.proof-share {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.proof-share input {
+  flex: 1 1 16rem;
+  min-width: 0;
+  width: auto;
+}
+#copy-proof-status:empty {
+  min-height: 0;
   margin: 0;
 }
 #x-link,
@@ -565,6 +604,13 @@ footer {
   #app > button {
     width: 100%;
     margin-right: 0;
+  }
+  .meta {
+    grid-template-columns: 1fr;
+    row-gap: 0.15rem;
+  }
+  .meta dd + dt {
+    margin-top: 0.55rem;
   }
   .steps li:not(.current) {
     gap: 0;

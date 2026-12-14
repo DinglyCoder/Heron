@@ -104,28 +104,58 @@
         <div class="brand"><img src="icons/heron.svg" alt="" />Heron</div>
         <h1>Demo feed</h1>
         <p class="lead">
-          Sample posts for testing badge placement. The first post has a demo
-          proof.
+          Seeded parody, sports, and finance accounts show how private account
+          tags sit beside a separate post-proof badge.
         </p>
       </header>
       <main>
-        <article data-testid="tweet" data-initial="R">
+        <article
+          data-testid="tweet"
+          data-heron-account-card
+          data-heron-account-id="demo-parody-01"
+          data-heron-handle="parody_pelican"
+          data-heron-name="The Parody Pelican"
+          data-initial="P"
+        >
           <div data-testid="User-Name">
-            <strong>Robin</strong>
-            <a href="https://x.com/demo_robin/status/1800000000000000001"
+            <strong>The Parody Pelican</strong>
+            <a href="https://x.com/parody_pelican/status/1800000000000000001"
               ><time datetime="2026-11-30">Nov 30</time></a
             >
           </div>
-          <p>Found a quiet spot by the river this morning.</p>
+          <p>Breaking: the city council has voted to replace traffic with migrating geese.</p>
         </article>
-        <article data-testid="tweet" data-initial="J">
+        <article
+          data-testid="tweet"
+          data-heron-account-card
+          data-heron-account-id="demo-sports-01"
+          data-heron-handle="sideline_wren"
+          data-heron-name="Sideline Wren"
+          data-initial="S"
+        >
           <div data-testid="User-Name">
-            <strong>Jamie</strong>
-            <a href="https://x.com/demo_jamie/status/1800000000000000002"
+            <strong>Sideline Wren</strong>
+            <a href="https://x.com/sideline_wren/status/1800000000000000002"
               ><time datetime="2026-11-30">Nov 30</time></a
             >
           </div>
-          <p>Anyone have a favorite trail near town?</p>
+          <p>Final practice report: the starting keeper is back with the first team.</p>
+        </article>
+        <article
+          data-testid="tweet"
+          data-heron-account-card
+          data-heron-account-id="demo-finance-01"
+          data-heron-handle="market_tern"
+          data-heron-name="Market Tern"
+          data-initial="M"
+        >
+          <div data-testid="User-Name">
+            <strong>Market Tern</strong>
+            <a href="https://x.com/market_tern/status/1800000000000000003"
+              ><time datetime="2026-11-30">Nov 30</time></a
+            >
+          </div>
+          <p>Three questions to ask before treating a quarterly surprise as a trend.</p>
         </article>
       </main>
     </div>

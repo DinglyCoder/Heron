@@ -1,6 +1,6 @@
 # Heron
 
-Heron is a Chrome extension and companion website that adds proof badges to matching X posts. An author approves the exact published text with a passkey. A Heron-signed receipt binds the text hash, the X post ID, and the proof reference included in the post. Readers can open the badge to inspect the receipt.
+Heron is a Chrome extension and companion website that adds proof badges to matching X posts. An author approves the exact draft with a passkey. A Heron-signed receipt binds its text hash to the X post ID without adding a public marker. Readers can open the badge to inspect the receipt.
 
 ## From Hawkeye to Heron
 
@@ -22,24 +22,26 @@ npm run dev
 3. Open [local Heron](http://localhost:3211/) in Chrome. Use this exact origin for your passkey.
 
 Once the server is running, the site has an [About page](http://localhost:3211/about) and an [Install & use guide](http://localhost:3211/install).
+You can open the [sample proof](http://localhost:3211/sample-proof) before loading the extension or creating a passkey.
 
 ## Run the free local demo
 
 1. On the Heron home page, click **Create passkey** or **Sign in**, then **Enable test credential** if prompted.
-2. Click **Prepare proof** and copy the `heron:…` reference.
-3. Click **Open the local demo feed**. Paste the reference on its own final line and click **Publish sample**. Keep the tab open.
-4. On the demo feed tab, open Heron from the Chrome toolbar and select **Certify this post**. Review the text and click **Approve with passkey** to open the public receipt.
-5. Return to the feed, open Heron, and choose **Check post proofs**. Click the **Heron demo proof** badge beside the timestamp to inspect the receipt.
+2. Write a question in **Post with Heron** and publish it. Approve the exact draft with your passkey; Heron adds no marker to the post.
+3. Open the receipt from the **Heron verified** outcome.
+4. With the published demo post visible, open Heron from the Chrome toolbar and choose **Check post proofs**. Click its **Heron demo proof** badge to inspect the receipt.
+5. Open the badge placement demo, assign two tags to an account, then use **My tags** to rename, recolor, remove, or delete labels and see the badges update.
 
 The local server listens on loopback and stores a SQLite database and a receipt key under `.heron-data/demo/`. A sample remains visible until its demo tab reloads or publishes another sample.
 
 ## Use Heron on X
 
-Prepare a fresh reference, add it on the final line of a plain-text post, and publish through X. Open the published post's permalink, choose **Certify this post** from the Heron toolbar panel, and approve the text with your passkey.
+The marker-free composer and X browser observer share the same publishing-adapter contract: approve the final plain-text draft, publish ordinary text, observe the resulting post ID and text, then confirm one receipt. The local composer is the working hackathon demo; the X adapter is isolated behind that contract for browser integration. Legacy marked receipts remain readable and can still be certified from **Certify legacy marked post**.
+Select **Copy proof link** on the receipt to share it with any reader who can reach your Heron server. Readers can open the link in a browser without the extension. Local demo links point to your own machine.
 
 To find proof badges while reading, open Heron on the X tab you want to check and click **Check post proofs**. Local test credentials produce demo badges on X as well. For live personhood verification, use the configuration below.
 
-Badge checks use the proof references on the selected tab and compare rendered text locally. X OAuth, API credits, and an X API key are unnecessary. X restricts scraping. Review its terms before distributing the overlay. [X Terms of Service](https://x.com/en/tos)
+Badge checks batch visible X post IDs, hash rendered text locally, and compare it with signed receipts. X OAuth, API credits, and an X API key are unnecessary. X restricts scraping. Review its terms before distributing the overlay. [X Terms of Service](https://x.com/en/tos)
 
 ## Connect World ID and Base Sepolia
 
@@ -65,7 +67,7 @@ npm run build
 with-secrets secrets/heron.sops.env -- npm start
 ```
 
-Real accounts and receipts use `.heron-data/real/`. Keep the issuer key and database backed up together. Demo enrollment is available only under `npm run dev`. The initial format covers visible plain-text bodies. The extension checks up to 25 marked posts per click. Recheck to refresh credential status.
+Real accounts and receipts use `.heron-data/real/`. Keep the issuer key and database backed up together. Demo enrollment is available only under `npm run dev`. The initial format covers visible plain-text bodies. The extension checks up to 25 visible posts per click. Recheck to refresh credential status.
 
 ## Tests
 

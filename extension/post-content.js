@@ -42,7 +42,14 @@ function getCardPost(card, selectedId) {
   if (!postId || textNode?.closest(cardSelector) !== card) return null;
   const text = textNode.innerText;
   const marked = splitPostProof(text);
-  return marked && { card, link, postId, text, ...marked };
+  return {
+    card,
+    link,
+    postId,
+    text,
+    body: marked?.body ?? text,
+    ...(marked ? { proofId: marked.proofId } : {}),
+  };
 }
 
 function install() {
@@ -96,21 +103,54 @@ function install() {
       const posts = visiblePosts().slice(0, 25);
       for (const badge of displayed.values()) badge.element.remove();
       displayed.clear();
-      const receipts = new Map();
+      const states = {
+        verified: 0,
+        edited: 0,
+        expired: 0,
+        revoked: 0,
+        unavailable: 0,
+      };
+      const markerReceipts = new Map();
+      const lookedUp = await chrome.runtime
+        .sendMessage({
+          kind: "heron:proofs",
+          platform: "x",
+          postIds: posts.map(({ postId }) => postId),
+        })
+        .catch(() => []);
+      const byPostId = new Map(
+        (Array.isArray(lookedUp) ? lookedUp : []).map((result) => [
+          result.postId,
+          result,
+        ]),
+      );
       await Promise.all(
         posts.map(async (post) => {
-          if (!receipts.has(post.proofId))
-            receipts.set(
-              post.proofId,
-              chrome.runtime
-                .sendMessage({ kind: "heron:proof", proofId: post.proofId })
-                .catch(() => null),
-            );
-          const [receipt, bodyHash] = await Promise.all([
-            receipts.get(post.proofId),
-            hashPostBody(post.body),
-          ]);
-          if (!receiptMatches(receipt, { ...post, bodyHash })) return;
+          let result = byPostId.get(post.postId);
+          if (!result?.receipt && post.proofId) {
+            if (!markerReceipts.has(post.proofId))
+              markerReceipts.set(
+                post.proofId,
+                chrome.runtime
+                  .sendMessage({ kind: "heron:proof", proofId: post.proofId })
+                  .catch(() => null),
+              );
+            const receipt = await markerReceipts.get(post.proofId);
+            if (receipt) result = { state: "verified", receipt };
+          }
+          if (!result?.receipt) {
+            states[result?.state ?? "unavailable"]++;
+            return;
+          }
+          if (result.state !== "verified") {
+            states[result.state]++;
+            return;
+          }
+          const bodyHash = await hashPostBody(post.body);
+          if (!receiptMatches(result.receipt, { ...post, bodyHash })) {
+            states.edited++;
+            return;
+          }
           const current =
             post.card.isConnected &&
             getCardPost(post.card, idFromUrl(location.href));
@@ -121,12 +161,13 @@ function install() {
           )
             return;
           const badge = document.createElement("a");
-          badge.href = `${heronOrigin}/proof/${post.proofId}`;
+          const receiptId = result.receipt.receiptId ?? post.proofId;
+          badge.href = `${heronOrigin}/proof/${receiptId}`;
           badge.target = "_blank";
           badge.rel = "noopener noreferrer";
-          badge.dataset.heronProof = post.proofId;
+          badge.dataset.heronProof = receiptId;
           badge.textContent =
-            receipt.assurance === "demo"
+            result.receipt.assurance === "demo"
               ? "Heron demo proof"
               : "Heron · Human approved";
           badge.title = "View Heron proof for this text";
@@ -141,11 +182,12 @@ function install() {
             element: badge,
             text: post.text,
             postId: post.postId,
-            expiresAt: receipt.credentialExpiresAt,
+            expiresAt: result.receipt.credentialExpiresAt,
           });
+          states.verified++;
         }),
       );
-      return { checked: posts.length, matched: displayed.size };
+      return { checked: posts.length, matched: displayed.size, states };
     } finally {
       scheduleExpiry();
       verifying = false;
@@ -165,7 +207,10 @@ function install() {
     if (message?.kind === "heron:select") {
       const selected = idFromUrl(location.href);
       const post =
-        selected && visiblePosts().find(({ postId }) => postId === selected);
+        selected &&
+        visiblePosts().find(
+          ({ postId, proofId }) => postId === selected && proofId,
+        );
       reply(post ? { postId: post.postId, text: post.text } : null);
     }
     if (message?.kind === "heron:verify") {

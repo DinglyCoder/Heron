@@ -6,7 +6,7 @@
     "node": ">=22.13"
   },
   "scripts": {
-    "build": "esbuild extension/post-content.js extension/public-proofs.js --bundle --platform=browser --target=chrome131 --outdir=extension/dist",
+    "build": "esbuild extension/post-content.js extension/public-proofs.js extension/tag-content.js --bundle --platform=browser --target=chrome131 --outdir=extension/dist",
     "dev": "npm run build && node src/heron-server.js --demo",
     "start": "node src/heron-server.js",
     "x:diagnostic": "node src/server.js",

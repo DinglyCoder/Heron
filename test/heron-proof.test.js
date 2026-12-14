@@ -293,6 +293,109 @@ test("a proof is public only after passkey approval and fails on copies, edits, 
   assert.equal((await f.call(`/proof/${proofId}`)).data.active, false);
 });
 
+test("a marker-free publishing intent creates one versioned receipt indexed by post ID", async (t) => {
+  const f = fixture(t);
+  const author = f.browser();
+  await author.register("author-key");
+  assert.equal((await author.request("/identity/demo", {})).status, 200);
+
+  const bodyHash = await hashPostBody("Marker-free Café\r\nsecond line");
+  const { data: options } = await author.request("/publish/intent/options", {
+    bodyHash,
+  });
+  const {
+    data: { intentId },
+  } = await author.request("/publish/intent", {
+    id: "author-key",
+    challenge: options.challenge,
+  });
+  const confirmation = { intentId, platform: "x", postId, bodyHash };
+  const first = await author.request("/publish/confirm", confirmation);
+  assert.equal(first.status, 200);
+  assert.equal(first.data.proofId, first.data.receiptId);
+  assert.equal(first.data.state, "verified");
+
+  const retry = await author.request("/publish/confirm", confirmation);
+  assert.deepEqual(retry, first);
+  assert.equal(
+    (
+      await author.request("/publish/confirm", {
+        ...confirmation,
+        postId: "1800000000000000002",
+      })
+    ).status,
+    409,
+  );
+  assert.equal(
+    (
+      await author.request("/publish/confirm", {
+        ...confirmation,
+        bodyHash: await hashPostBody("Edited"),
+      })
+    ).status,
+    409,
+  );
+
+  const publicResult = await f.call(`/proof/${first.data.receiptId}`);
+  assert.equal(publicResult.status, 200);
+  const { receipt, signature, issuerPublicKey, active, state } =
+    publicResult.data;
+  assert.equal(receipt.version, 2);
+  assert.equal(receipt.receiptId, first.data.receiptId);
+  assert.equal(receipt.platform, "x");
+  assert.equal(receipt.postId, postId);
+  assert.equal(receipt.contentHash, bodyHash);
+  assert.equal(receipt.approvalMethod, "passkey-signing-session");
+  assert.equal(Object.hasOwn(receipt, "intentId"), false);
+  assert.equal(Object.hasOwn(receipt, "accountId"), false);
+  assert.equal(Object.hasOwn(receipt, "text"), false);
+  assert.equal(active, true);
+  assert.equal(state, "verified");
+  const key = createPublicKey({
+    key: Buffer.from(issuerPublicKey, "base64url"),
+    type: "spki",
+    format: "der",
+  });
+  assert.equal(
+    verify(
+      null,
+      receiptBytes(receipt),
+      key,
+      Buffer.from(signature, "base64url"),
+    ),
+    true,
+  );
+  assert.equal(
+    receiptMatches(receipt, { platform: "x", postId, bodyHash }, f.clock()),
+    true,
+  );
+  assert.equal(
+    receiptMatches(
+      receipt,
+      { platform: "x", postId, bodyHash: await hashPostBody("Edited") },
+      f.clock(),
+    ),
+    false,
+  );
+
+  const lookup = await f.call("/proofs/lookup", {
+    platform: "x",
+    postIds: [postId, "1800000000000000002"],
+  });
+  assert.equal(lookup.status, 200);
+  assert.equal(lookup.data.results[0].state, "verified");
+  assert.equal(lookup.data.results[0].receipt.receiptId, first.data.receiptId);
+  assert.deepEqual(lookup.data.results[1], {
+    postId: "1800000000000000002",
+    state: "unavailable",
+  });
+
+  f.advance(86_400_001);
+  const expired = await f.call(`/proof/${first.data.receiptId}`);
+  assert.equal(expired.data.active, false);
+  assert.equal(expired.data.state, "expired");
+});
+
 test("real-mode proofs require unique enrollment and follow live attestation revocation", async (t) => {
   let revoked = false;
   const uid = `0x${"ab".repeat(32)}`;

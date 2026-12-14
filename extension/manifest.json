@@ -3,14 +3,14 @@
   "name": "Heron",
   "version": "0.3.0",
   "minimum_chrome_version": "137",
-  "description": "Certify posts and view Heron proofs beside matching X posts.",
+  "description": "Certify X posts, check their proofs, and add private account tags.",
   "icons": {
     "16": "icons/heron-16.png",
     "32": "icons/heron-32.png",
     "48": "icons/heron-48.png",
     "128": "icons/heron-128.png"
   },
-  "permissions": ["activeTab", "scripting", "sidePanel"],
+  "permissions": ["activeTab", "scripting", "sidePanel", "storage"],
   "host_permissions": ["http://localhost:3211/*"],
   "action": {
     "default_title": "Open Heron",
@@ -22,6 +22,17 @@
   "background": {
     "service_worker": "background.js"
   },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://x.com/*",
+        "https://twitter.com/*",
+        "http://localhost:3211/*"
+      ],
+      "js": ["dist/tag-content.js"],
+      "run_at": "document_idle"
+    }
+  ],
   "side_panel": {
     "default_path": "panel.html"
   }
